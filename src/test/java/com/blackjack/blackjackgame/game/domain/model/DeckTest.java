@@ -2,6 +2,9 @@ package com.blackjack.blackjackgame.game.domain.model;
 
 import com.blackjack.blackjackgame.game.domain.exception.DeckWithNullCardException;
 import com.blackjack.blackjackgame.game.domain.exception.EmptyDeckException;
+import com.blackjack.blackjackgame.game.domain.model.card.Card;
+import com.blackjack.blackjackgame.game.domain.model.card.Rank;
+import com.blackjack.blackjackgame.game.domain.model.card.Suit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

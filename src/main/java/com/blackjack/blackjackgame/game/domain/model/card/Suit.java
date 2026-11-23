@@ -1,4 +1,4 @@
-package com.blackjack.blackjackgame.game.domain.model;
+package com.blackjack.blackjackgame.game.domain.model.card;
 
 public enum Suit {
     HEARTS("Hearts"),

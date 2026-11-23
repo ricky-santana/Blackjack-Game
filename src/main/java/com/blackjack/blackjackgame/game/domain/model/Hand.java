@@ -1,6 +1,7 @@
 package com.blackjack.blackjackgame.game.domain.model;
 
 import com.blackjack.blackjackgame.game.domain.exception.HandWithNullCardException;
+import com.blackjack.blackjackgame.game.domain.model.card.Card;
 
 import java.util.ArrayList;
 import java.util.List;
