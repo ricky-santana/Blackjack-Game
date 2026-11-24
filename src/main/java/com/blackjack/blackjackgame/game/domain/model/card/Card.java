@@ -16,6 +16,6 @@ public record Card(
     }
 
     public boolean isAce(){
-        return (this.rank == Rank.ACE);
+        return (rank == Rank.ACE);
     }
 }

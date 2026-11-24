@@ -23,11 +23,11 @@ public class Dealer {
     }
 
     public void receiveCard(Card card) {
-        this.hand.addCard(card);
+        hand.addCard(card);
     }
 
     public boolean mustDraw() {
-        return this.hand.calculateScore() < STAND_THRESHOLD;
+        return hand.calculateScore() < STAND_THRESHOLD;
     }
 
     public void playTurn(Deck deck) {
@@ -42,24 +42,24 @@ public class Dealer {
         notNullGameStatus(status);
 
         if (status.isFinished()) {
-            return this.hand.cards();
+            return hand.cards();
         }
 
-        if (this.hand.cardsCount() == 0) {
+        if (hand.cardsCount() == 0) {
             return List.of();
         }
 
-        return List.of(this.hand.cards().getFirst());
+        return List.of(hand.cards().getFirst());
     }
 
     public int hiddenCardsCount(GameStatus status) {
         notNullGameStatus(status);
 
-        if (status.isFinished() || this.hand.cardsCount() <= 1) {
+        if (status.isFinished() || hand.cardsCount() <= 1) {
             return 0;
         }
 
-        return this.hand.cardsCount() - 1;
+        return hand.cardsCount() - 1;
     }
 
     public int visibleScore(GameStatus status) {
@@ -68,19 +68,19 @@ public class Dealer {
     }
 
     public Hand hand() {
-        return this.hand;
+        return hand;
     }
 
     public int score() {
-        return this.hand.calculateScore();
+        return hand.calculateScore();
     }
 
     public boolean isBlackjack() {
-        return this.hand.isBlackjack();
+        return hand.isBlackjack();
     }
 
     public boolean isOver() {
-        return this.hand.isOver();
+        return hand.isOver();
     }
 
     private void notNullGameStatus(GameStatus status){

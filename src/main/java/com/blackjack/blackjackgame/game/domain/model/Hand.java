@@ -30,7 +30,7 @@ public class Hand {
 
     public void addCard(Card card) {
         Objects.requireNonNull(card, "Card cannot be null");
-        this.cards.add(card);
+        cards.add(card);
     }
 
     public int calculateScore() {
@@ -64,10 +64,10 @@ public class Hand {
     }
 
     public List<Card> cards() {
-        return List.copyOf(this.cards);
+        return List.copyOf(cards);
     }
 
     public int cardsCount() {
-        return this.cards.size();
+        return cards.size();
     }
 }

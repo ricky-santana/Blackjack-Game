@@ -47,24 +47,24 @@ public class Deck {
     }
 
     public void shuffle(){
-        Collections.shuffle(this.cards);
+        Collections.shuffle(cards);
     }
 
     public Card draw(){
         checkEmptyDeck();
-        return this.cards.removeFirst();
+        return cards.removeFirst();
     }
 
     public List<Card> remainingCards(){
-        return List.copyOf(this.cards);
+        return List.copyOf(cards);
     }
 
     public int remainingCardsCount(){
-        return this.cards.size();
+        return cards.size();
     }
 
     private void checkEmptyDeck(){
-        if(this.cards.isEmpty()){
+        if(cards.isEmpty()){
             throw new EmptyDeckException();
         }
     }

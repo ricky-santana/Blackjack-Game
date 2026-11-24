@@ -27,34 +27,34 @@ public class Player {
     }
 
     public void receiveCard(Card card){
-        this.hand.addCard(card);
+        hand.addCard(card);
     }
 
     public int score(){
-        return this.hand.calculateScore();
+        return hand.calculateScore();
     }
 
     public boolean isBlackjack(){
-       return this.hand.isBlackjack();
+       return hand.isBlackjack();
     }
 
     public boolean isTwentyOne(){
-        return this.hand.isTwentyOne();
+        return hand.isTwentyOne();
     }
 
     public boolean isOver() {
-        return this.hand.isOver();
+        return hand.isOver();
     }
 
     public PlayerNickName nickName() {
-        return this.nickName;
+        return nickName;
     }
 
     public Hand hand() {
-        return this.hand;
+        return hand;
     }
 
     public List<Card> cards(){
-        return this.hand.cards();
+        return hand.cards();
     }
 }
