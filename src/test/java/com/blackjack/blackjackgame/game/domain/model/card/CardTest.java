@@ -1,21 +1,21 @@
 package com.blackjack.blackjackgame.game.domain.model.card;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 @DisplayName("Instances of Cards")
-public class CardTest {
+class CardTest {
 
 
     @ParameterizedTest
     @EnumSource(Rank.class)
     @DisplayName("Creating cards with all kind of Rank")
-    public void shouldCreateCorrectlyAllCardsWithDifferentRanks(Rank rank) {
+    void shouldCreateCorrectlyAllCardsWithDifferentRanks(Rank rank) {
         Card card = new Card(rank, Suit.HEARTS);
 
         assertEquals(rank, card.rank());
@@ -27,7 +27,7 @@ public class CardTest {
     @ParameterizedTest
     @EnumSource(Suit.class)
     @DisplayName("Creating cards with all kind of Suits")
-    public void shouldCreateCorrectlyAllCardsWithDifferentSuits(Suit suit) {
+    void shouldCreateCorrectlyAllCardsWithDifferentSuits(Suit suit) {
         Card card = new Card(Rank.EIGHT, suit);
 
         assertEquals(suit, card.suit());
@@ -38,7 +38,7 @@ public class CardTest {
 
     @Test
     @DisplayName("NullPointerException when rank is null")
-    public void shouldThrowNullPointerExceptionWhenRankIsNull() {
+    void shouldThrowNullPointerExceptionWhenRankIsNull() {
         NullPointerException exception = assertThrows(
                 NullPointerException.class, () -> new Card(null, Suit.HEARTS));
 
@@ -47,7 +47,7 @@ public class CardTest {
 
     @Test
     @DisplayName("NullPointerException when suit is null")
-    public void shouldThrowNullPointerExceptionWhenSuitIsNull() {
+    void shouldThrowNullPointerExceptionWhenSuitIsNull() {
         NullPointerException exception = assertThrows(
                 NullPointerException.class, () -> new Card(Rank.ACE, null));
 

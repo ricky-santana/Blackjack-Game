@@ -8,7 +8,6 @@ import com.blackjack.blackjackgame.game.domain.model.player.Player;
 import com.blackjack.blackjackgame.game.domain.model.player.PlayerNickName;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
