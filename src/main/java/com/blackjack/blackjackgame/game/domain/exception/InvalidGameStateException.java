@@ -1,6 +1,6 @@
 package com.blackjack.blackjackgame.game.domain.exception;
 
-import com.blackjack.blackjackgame.shared.domain.exception.DomainException;
+import com.blackjack.blackjackgame.shared.exception.DomainException;
 
 public class InvalidGameStateException extends DomainException {
     public InvalidGameStateException() {

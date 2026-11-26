@@ -28,12 +28,15 @@ public class CreateGameService implements CreateGameUseCase {
 
     @Override
     public Game init(PlayerNickName playerNickName) {
+        Objects.requireNonNull(playerNickName, "Player nick name cannot be null");
+
         Deck deck = deckProvider.provideDeck();
         Game game = Game.create(playerNickName, deck);
 
         gameRepository.save(game);
 
         game.pullGameFinishedEvent().ifPresent(gameEventPublisher::postEvent);
+
         return game;
     }
 }
