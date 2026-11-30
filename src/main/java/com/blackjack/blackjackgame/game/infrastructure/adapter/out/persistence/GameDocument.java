@@ -10,21 +10,18 @@ import java.util.List;
 @Document(collection = "games")
 public class GameDocument {
     @Id
-    private String id;
-    private String playerNickName;
-    private List<EmbeddedCard> playerCards;
-    private List<EmbeddedCard> dealerCards;
-    private List<EmbeddedCard> remainingDeckCards;
-    private String gameStatus;
-    private String gameFinalResult;
+    private final String id;
+    private final String playerNickName;
+    private final List<EmbeddedCard> playerCards;
+    private final List<EmbeddedCard> dealerCards;
+    private final List<EmbeddedCard> remainingDeckCards;
+    private final String gameStatus;
+    private final String gameFinalResult;
 
     @Version
     private Long version;
 
     @PersistenceCreator
-    public GameDocument() {
-    }
-
     public GameDocument(
             String id,
             String playerNickName,
@@ -34,7 +31,6 @@ public class GameDocument {
             String gameStatus,
             String gameFinalResult,
             Long version) {
-
         this.id = id;
         this.playerNickName = playerNickName;
         this.playerCards = playerCards;
@@ -75,37 +71,5 @@ public class GameDocument {
 
     public Long getVersion() {
         return version;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public void setPlayerNickName(String playerNickName) {
-        this.playerNickName = playerNickName;
-    }
-
-    public void setPlayerCards(List<EmbeddedCard> playerCards) {
-        this.playerCards = playerCards;
-    }
-
-    public void setDealerCards(List<EmbeddedCard> dealerCards) {
-        this.dealerCards = dealerCards;
-    }
-
-    public void setRemainingDeckCards(List<EmbeddedCard> remainingDeckCards) {
-        this.remainingDeckCards = remainingDeckCards;
-    }
-
-    public void setGameStatus(String gameStatus) {
-        this.gameStatus = gameStatus;
-    }
-
-    public void setGameFinalResult(String gameFinalResult) {
-        this.gameFinalResult = gameFinalResult;
-    }
-
-    public void setVersion(Long version) {
-        this.version = version;
     }
 }
