@@ -56,6 +56,18 @@ public class Game {
         return new Game(id, player, dealer, deck, gameStatus, gameFinalResult);
     }
 
+    public static Game fromSnapshot(GameSnapshot snapshot) {
+        Objects.requireNonNull(snapshot, "Game snapshot cannot be null");
+
+        return new Game(
+                snapshot.id(),
+                Player.from(snapshot.playerNickName(), Hand.from(snapshot.playerCards())),
+                Dealer.from(Hand.from(snapshot.dealerCards())),
+                Deck.from(snapshot.remainingDeckCards()),
+                snapshot.gameStatus(),
+                snapshot.gameFinalResult());
+    }
+
     private void validateGameState(GameStatus gameStatus, GameFinalResult finalResult) {
         if ((gameStatus.isInProgress() && finalResult != null) ||
                 gameStatus.isFinished() && finalResult == null) {
@@ -137,10 +149,6 @@ public class Game {
         return player.nickName();
     }
 
-    public Player player() {
-        return player;
-    }
-
     public int playerScore() {
         return player.score();
     }
@@ -185,4 +193,14 @@ public class Game {
         return Optional.of(eventToPull);
     }
 
+    public GameSnapshot toSnapshot() {
+        return new GameSnapshot(
+                id,
+                player.nickName(),
+                player.cards(),
+                dealer.hand().cards(),
+                deck.remainingCards(),
+                gameStatus,
+                gameFinalResult);
+    }
 }

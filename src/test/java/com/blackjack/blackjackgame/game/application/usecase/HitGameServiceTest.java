@@ -4,11 +4,7 @@ import com.blackjack.blackjackgame.game.application.exception.GameNotFoundExcept
 import com.blackjack.blackjackgame.game.application.port.out.GameEventPublisher;
 import com.blackjack.blackjackgame.game.domain.event.GameFinishedEvent;
 import com.blackjack.blackjackgame.game.domain.exception.InvalidActionException;
-import com.blackjack.blackjackgame.game.domain.model.Deck;
-import com.blackjack.blackjackgame.game.domain.model.Game;
-import com.blackjack.blackjackgame.game.domain.model.GameFinalResult;
-import com.blackjack.blackjackgame.game.domain.model.GameId;
-import com.blackjack.blackjackgame.game.domain.model.GameStatus;
+import com.blackjack.blackjackgame.game.domain.model.*;
 import com.blackjack.blackjackgame.game.domain.model.card.Card;
 import com.blackjack.blackjackgame.game.domain.model.card.Rank;
 import com.blackjack.blackjackgame.game.domain.model.card.Suit;
@@ -28,12 +24,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("HitGameService unit tests")

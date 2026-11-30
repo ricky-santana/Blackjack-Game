@@ -306,7 +306,8 @@ class GameTest {
         Game game = Game.from(gameId, player, dealer, deck, GameStatus.IN_PROGRESS, null);
 
         assertEquals(gameId, game.id());
-        assertEquals(player, game.player());
+        assertEquals(PLAYER_NICK_NAME, game.playerNickName());
+        assertEquals(player.cards(), game.playerCards());
         assertEquals(17, game.playerScore());
         assertEquals(GameStatus.IN_PROGRESS, game.gameStatus());
         assertTrue(game.gameFinalResult().isEmpty());
@@ -384,5 +385,43 @@ class GameTest {
         assertEquals(19, event.get().playerScore());
         assertEquals(17, event.get().dealerScore());
         assertNotNull(event.get().occurredAt());
+    }
+
+    @Test
+    @DisplayName("Should export full immutable snapshot and restore exact game state from it")
+    void shouldExportAndRestoreGameFromSnapshot() {
+        Card dealerFirst = new Card(Rank.TEN, Suit.HEARTS);
+        Card playerFirst = new Card(Rank.EIGHT, Suit.SPADES);
+        Card dealerHidden = new Card(Rank.SEVEN, Suit.CLUBS);
+        Card playerSecond = new Card(Rank.SIX, Suit.DIAMONDS);
+        Card remainingCard = new Card(Rank.TWO, Suit.HEARTS);
+
+        Deck deck = Deck.from(List.of(dealerFirst, playerFirst, dealerHidden, playerSecond, remainingCard));
+        Game original = Game.create(PLAYER_NICK_NAME, deck);
+
+        GameSnapshot snapshot = original.toSnapshot();
+        Game restored = Game.fromSnapshot(snapshot);
+
+        assertEquals(original.id(), snapshot.id());
+        assertEquals(PLAYER_NICK_NAME, snapshot.playerNickName());
+        assertThat(snapshot.playerCards()).containsExactly(playerFirst, playerSecond);
+        assertThat(snapshot.dealerCards()).containsExactly(dealerFirst, dealerHidden);
+        assertThat(snapshot.remainingDeckCards()).containsExactly(remainingCard);
+        assertEquals(GameStatus.IN_PROGRESS, snapshot.gameStatus());
+        assertNull(snapshot.gameFinalResult());
+        assertEquals(original.id(), restored.id());
+        assertEquals(original.playerScore(), restored.playerScore());
+        assertEquals(original.dealerVisibleScore(), restored.dealerVisibleScore());
+        assertEquals(1, restored.dealerHiddenCardsCount());
+    }
+
+    @Test
+    @DisplayName("Should throw NullPointerException when restoring game from null snapshot")
+    void shouldThrowNullPointerExceptionWhenSnapshotIsNull() {
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> Game.fromSnapshot(null));
+
+        assertEquals("Game snapshot cannot be null", exception.getMessage());
     }
 }
