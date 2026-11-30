@@ -6,8 +6,6 @@ import com.blackjack.blackjackgame.game.domain.model.player.PlayerNickName;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.time.Instant;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -16,7 +14,6 @@ class GameFinishedEventTest {
 
     private static final GameId GAME_ID = GameId.generate();
     private static final PlayerNickName PLAYER_NICK_NAME = new PlayerNickName("Messi");
-    private static final Instant OCCURRED_AT = Instant.parse("2026-11-24T12:00:00Z");
 
     @Test
     @DisplayName("Should create GameFinishedEvent with valid arguments")
@@ -24,17 +21,11 @@ class GameFinishedEventTest {
         GameFinishedEvent event = new GameFinishedEvent(
                 GAME_ID,
                 PLAYER_NICK_NAME,
-                GameFinalResult.PLAYER_WINS,
-                20,
-                18,
-                OCCURRED_AT);
+                GameFinalResult.PLAYER_WINS);
 
         assertEquals(GAME_ID, event.gameId());
         assertEquals(PLAYER_NICK_NAME, event.playerNickName());
         assertEquals(GameFinalResult.PLAYER_WINS, event.finalResult());
-        assertEquals(20, event.playerScore());
-        assertEquals(18, event.dealerScore());
-        assertEquals(OCCURRED_AT, event.occurredAt());
     }
 
     @Test
@@ -42,7 +33,7 @@ class GameFinishedEventTest {
     void shouldThrowNullPointerExceptionWhenGameIdIsNull() {
         NullPointerException exception = assertThrows(
                 NullPointerException.class,
-                () -> new GameFinishedEvent(null, PLAYER_NICK_NAME, GameFinalResult.PLAYER_WINS, 20, 18, OCCURRED_AT));
+                () -> new GameFinishedEvent(null, PLAYER_NICK_NAME, GameFinalResult.PLAYER_WINS));
 
         assertEquals("Id cannot be null", exception.getMessage());
     }
@@ -52,7 +43,7 @@ class GameFinishedEventTest {
     void shouldThrowNullPointerExceptionWhenPlayerNickNameIsNull() {
         NullPointerException exception = assertThrows(
                 NullPointerException.class,
-                () -> new GameFinishedEvent(GAME_ID, null, GameFinalResult.PLAYER_WINS, 20, 18, OCCURRED_AT));
+                () -> new GameFinishedEvent(GAME_ID, null, GameFinalResult.PLAYER_WINS));
 
         assertEquals("Player nick name cannot be null", exception.getMessage());
     }
@@ -62,18 +53,8 @@ class GameFinishedEventTest {
     void shouldThrowNullPointerExceptionWhenFinalResultIsNull() {
         NullPointerException exception = assertThrows(
                 NullPointerException.class,
-                () -> new GameFinishedEvent(GAME_ID, PLAYER_NICK_NAME, null, 20, 18, OCCURRED_AT));
+                () -> new GameFinishedEvent(GAME_ID, PLAYER_NICK_NAME, null));
 
         assertEquals("Final result cannot be null", exception.getMessage());
-    }
-
-    @Test
-    @DisplayName("Should throw NullPointerException when occurredAt is null")
-    void shouldThrowNullPointerExceptionWhenOccurredAtIsNull() {
-        NullPointerException exception = assertThrows(
-                NullPointerException.class,
-                () -> new GameFinishedEvent(GAME_ID, PLAYER_NICK_NAME, GameFinalResult.PLAYER_WINS, 20, 18, null));
-
-        assertEquals("Time of the finished round cannot be null", exception.getMessage());
     }
 }

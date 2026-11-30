@@ -7,7 +7,6 @@ import com.blackjack.blackjackgame.game.domain.model.card.Card;
 import com.blackjack.blackjackgame.game.domain.model.player.Player;
 import com.blackjack.blackjackgame.game.domain.model.player.PlayerNickName;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -185,10 +184,7 @@ public class Game {
         GameFinishedEvent eventToPull = new GameFinishedEvent(
                 id,
                 player.nickName(),
-                gameFinalResult,
-                player.score(),
-                dealer.score(),
-                Instant.now());
+                gameFinalResult);
 
         return Optional.of(eventToPull);
     }

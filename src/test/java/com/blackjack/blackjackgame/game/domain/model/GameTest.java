@@ -382,9 +382,6 @@ class GameTest {
         assertEquals(game.id(), event.get().gameId());
         assertEquals(PLAYER_NICK_NAME, event.get().playerNickName());
         assertEquals(GameFinalResult.PLAYER_WINS, event.get().finalResult());
-        assertEquals(19, event.get().playerScore());
-        assertEquals(17, event.get().dealerScore());
-        assertNotNull(event.get().occurredAt());
     }
 
     @Test
