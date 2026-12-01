@@ -1,0 +1,8 @@
+target/
+.git/
+.idea/
+.vscode/
+.env
+.DS_Store
+skills/
+*.md
