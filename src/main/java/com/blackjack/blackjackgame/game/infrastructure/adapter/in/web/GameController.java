@@ -11,6 +11,8 @@ import com.blackjack.blackjackgame.game.infrastructure.adapter.in.web.dto.Create
 import com.blackjack.blackjackgame.game.infrastructure.adapter.in.web.dto.GameResponseDto;
 import com.blackjack.blackjackgame.game.infrastructure.adapter.in.web.mapper.GameWebMapper;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +28,8 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/games")
 public class GameController {
+    private static final Logger log = LoggerFactory.getLogger(GameController.class);
+
     private final CreateGameUseCase createGameUseCase;
     private final GetGameUseCase getGameUseCase;
     private final HitGameUseCase hitGameUseCase;
@@ -55,6 +59,13 @@ public class GameController {
     public ResponseEntity<GameResponseDto> createGame(@Valid @RequestBody CreateGameRequestDto request) {
         PlayerNickName playerNickName = new PlayerNickName(request.playerNickName());
         Game createdGame = createGameUseCase.init(playerNickName);
+
+        log.info(
+                "Game created gameId={} player={} status={}",
+                createdGame.id().id(),
+                createdGame.playerNickName().nickName(),
+                createdGame.gameStatus());
+
         GameResponseDto response = gameWebMapper.toResponse(createdGame);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -71,6 +82,9 @@ public class GameController {
     @PostMapping("/{id}/hit")
     public ResponseEntity<GameResponseDto> hit(@PathVariable UUID id) {
         Game updatedGame = hitGameUseCase.hit(GameId.from(id));
+
+        log.info("Player hit gameId={} status={}", updatedGame.id().id(), updatedGame.gameStatus());
+
         GameResponseDto response = gameWebMapper.toResponse(updatedGame);
 
         return ResponseEntity.ok(response);
@@ -79,6 +93,13 @@ public class GameController {
     @PostMapping("/{id}/stand")
     public ResponseEntity<GameResponseDto> stand(@PathVariable UUID id) {
         Game updatedGame = standGameUseCase.stand(GameId.from(id));
+
+        log.info(
+                "Player stand gameId={} status={} result={}",
+                updatedGame.id().id(),
+                updatedGame.gameStatus(),
+                updatedGame.gameFinalResult().orElse(null));
+
         GameResponseDto response = gameWebMapper.toResponse(updatedGame);
 
         return ResponseEntity.ok(response);

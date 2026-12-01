@@ -51,7 +51,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(OptimisticLockingFailureException.class) //@Version
+    @ExceptionHandler(OptimisticLockingFailureException.class)
     public ProblemDetail handleOptimisticLockingFailure(OptimisticLockingFailureException ex) {
         log.warn("Optimistic locking conflict detected", ex);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
@@ -62,7 +62,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(DataIntegrityViolationException.class)//Unique Mysql
+    @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex) {
         log.warn("Data integrity violation detected", ex);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
