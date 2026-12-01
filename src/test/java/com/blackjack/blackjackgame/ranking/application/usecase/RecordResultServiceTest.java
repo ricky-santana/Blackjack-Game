@@ -2,7 +2,7 @@ package com.blackjack.blackjackgame.ranking.application.usecase;
 
 import com.blackjack.blackjackgame.ranking.domain.model.PlayerRanking;
 import com.blackjack.blackjackgame.ranking.domain.model.RankingOutcome;
-import com.blackjack.blackjackgame.ranking.domain.repository.RankingRepository;
+import com.blackjack.blackjackgame.ranking.domain.repository.PlayerRankingRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 class RecordResultServiceTest {
 
     @Mock
-    private RankingRepository rankingRepository;
+    private PlayerRankingRepository playerRankingRepository;
 
     @InjectMocks
     private RecordResultService recordResultService;
@@ -32,12 +32,12 @@ class RecordResultServiceTest {
     @Test
     @DisplayName("Should create and save new player ranking when player does not exist yet")
     void shouldCreateAndSaveNewPlayerRankingWhenPlayerDoesNotExist() {
-        when(rankingRepository.findByPlayerName("Messi")).thenReturn(Optional.empty());
+        when(playerRankingRepository.findByPlayerName("Messi")).thenReturn(Optional.empty());
 
         recordResultService.record("Messi", RankingOutcome.WIN);
 
         ArgumentCaptor<PlayerRanking> captor = ArgumentCaptor.forClass(PlayerRanking.class);
-        verify(rankingRepository).save(captor.capture());
+        verify(playerRankingRepository).save(captor.capture());
 
         PlayerRanking saved = captor.getValue();
         assertEquals("Messi", saved.playerName());
@@ -51,7 +51,7 @@ class RecordResultServiceTest {
     @DisplayName("Should update and save existing player ranking when player already exists")
     void shouldUpdateAndSaveExistingPlayerRankingWhenPlayerExists() {
         PlayerRanking existing = PlayerRanking.from("Messi", 2, 1, 1, 0);
-        when(rankingRepository.findByPlayerName("Messi")).thenReturn(Optional.of(existing));
+        when(playerRankingRepository.findByPlayerName("Messi")).thenReturn(Optional.of(existing));
 
         recordResultService.record("Messi", RankingOutcome.LOSS);
 
@@ -59,20 +59,20 @@ class RecordResultServiceTest {
         assertEquals(1, existing.wins());
         assertEquals(2, existing.losses());
         assertEquals(0, existing.draws());
-        verify(rankingRepository).save(existing);
+        verify(playerRankingRepository).save(existing);
     }
 
     @Test
     @DisplayName("Should trim surrounding whitespace from player name before lookup")
     void shouldTrimPlayerNameBeforeLookupAndSave() {
-        when(rankingRepository.findByPlayerName("Messi")).thenReturn(Optional.empty());
+        when(playerRankingRepository.findByPlayerName("Messi")).thenReturn(Optional.empty());
 
         recordResultService.record("  Messi  ", RankingOutcome.DRAW);
 
-        verify(rankingRepository).findByPlayerName("Messi");
+        verify(playerRankingRepository).findByPlayerName("Messi");
 
         ArgumentCaptor<PlayerRanking> captor = ArgumentCaptor.forClass(PlayerRanking.class);
-        verify(rankingRepository).save(captor.capture());
+        verify(playerRankingRepository).save(captor.capture());
         assertEquals("Messi", captor.getValue().playerName());
         assertEquals(1, captor.getValue().draws());
     }
@@ -85,7 +85,7 @@ class RecordResultServiceTest {
                 () -> recordResultService.record(null, RankingOutcome.WIN));
 
         assertEquals("Player name cannot be null", exception.getMessage());
-        verifyNoInteractions(rankingRepository);
+        verifyNoInteractions(playerRankingRepository);
     }
 
     @Test
@@ -96,7 +96,7 @@ class RecordResultServiceTest {
                 () -> recordResultService.record("Messi", null));
 
         assertEquals("Ranking outcome cannot be null", exception.getMessage());
-        verifyNoInteractions(rankingRepository);
+        verifyNoInteractions(playerRankingRepository);
     }
 
     @Test

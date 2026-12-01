@@ -5,7 +5,7 @@ import com.blackjack.blackjackgame.ranking.domain.model.PlayerRanking;
 import java.util.List;
 import java.util.Optional;
 
-public interface RankingRepository {
+public interface PlayerRankingRepository {
     Optional<PlayerRanking> findByPlayerName(String playerName);
 
     void save(PlayerRanking playerRanking);

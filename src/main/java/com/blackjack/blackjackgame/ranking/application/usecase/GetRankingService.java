@@ -2,21 +2,21 @@ package com.blackjack.blackjackgame.ranking.application.usecase;
 
 import com.blackjack.blackjackgame.ranking.application.port.in.GetRankingUseCase;
 import com.blackjack.blackjackgame.ranking.domain.model.PlayerRanking;
-import com.blackjack.blackjackgame.ranking.domain.repository.RankingRepository;
+import com.blackjack.blackjackgame.ranking.domain.repository.PlayerRankingRepository;
 
 import java.util.List;
 import java.util.Objects;
 
 public class GetRankingService implements GetRankingUseCase {
-    private final RankingRepository rankingRepository;
+    private final PlayerRankingRepository playerRankingRepository;
 
-    public GetRankingService(RankingRepository rankingRepository) {
-        Objects.requireNonNull(rankingRepository, "Ranking repository cannot be null");
-        this.rankingRepository = rankingRepository;
+    public GetRankingService(PlayerRankingRepository playerRankingRepository) {
+        Objects.requireNonNull(playerRankingRepository, "Ranking repository cannot be null");
+        this.playerRankingRepository = playerRankingRepository;
     }
 
     @Override
     public List<PlayerRanking> getRanking() {
-        return rankingRepository.findAllOrderedByWins();
+        return playerRankingRepository.findAllOrderedByWins();
     }
 }

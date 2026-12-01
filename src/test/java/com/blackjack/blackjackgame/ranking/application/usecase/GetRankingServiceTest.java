@@ -1,7 +1,7 @@
 package com.blackjack.blackjackgame.ranking.application.usecase;
 
 import com.blackjack.blackjackgame.ranking.domain.model.PlayerRanking;
-import com.blackjack.blackjackgame.ranking.domain.repository.RankingRepository;
+import com.blackjack.blackjackgame.ranking.domain.repository.PlayerRankingRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,7 +22,7 @@ import static org.mockito.Mockito.when;
 class GetRankingServiceTest {
 
     @Mock
-    private RankingRepository rankingRepository;
+    private PlayerRankingRepository playerRankingRepository;
 
     @InjectMocks
     private GetRankingService getRankingService;
@@ -34,23 +34,23 @@ class GetRankingServiceTest {
                 PlayerRanking.from("Messi", 5, 4, 1, 0),
                 PlayerRanking.from("Rivaldo", 4, 2, 1, 1));
 
-        when(rankingRepository.findAllOrderedByWins()).thenReturn(expected);
+        when(playerRankingRepository.findAllOrderedByWins()).thenReturn(expected);
 
         List<PlayerRanking> result = getRankingService.getRanking();
 
         assertEquals(expected, result);
-        verify(rankingRepository).findAllOrderedByWins();
+        verify(playerRankingRepository).findAllOrderedByWins();
     }
 
     @Test
     @DisplayName("Should return empty list when no rankings exist")
     void shouldReturnEmptyListWhenNoRankingsExist() {
-        when(rankingRepository.findAllOrderedByWins()).thenReturn(List.of());
+        when(playerRankingRepository.findAllOrderedByWins()).thenReturn(List.of());
 
         List<PlayerRanking> result = getRankingService.getRanking();
 
         assertThat(result).isEmpty();
-        verify(rankingRepository).findAllOrderedByWins();
+        verify(playerRankingRepository).findAllOrderedByWins();
     }
 
     @Test
