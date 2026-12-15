@@ -48,6 +48,39 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  frontend-build:
+    name: Build Frontend (React + Vite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Typecheck and build production bundle
+        working-directory: frontend
+        run: npm run build
+
+      - name: Upload frontend dist artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 1
+          if-no-files-found: error
+
   docker-build:
     name: Build & Push ARM64 Image
     needs: verify
@@ -94,7 +127,7 @@ jobs:
 
   deploy:
     name: Deploy to AWS EC2
-    needs: docker-build
+    needs: [docker-build, frontend-build]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -105,6 +138,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+
+      - name: Download frontend dist artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+      - name: Package frontend bundle
+        run: tar -czf frontend-dist.tar.gz -C frontend/dist .
 
       - name: Configure SSH access
         env:
@@ -122,13 +164,13 @@ jobs:
           chmod 600 ~/.ssh/id_ec2
           ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
 
-      - name: Sync deployment files to EC2
+      - name: Sync deployment files and frontend to EC2
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
         run: |
-          ssh -i ~/.ssh/id_ec2 "$EC2_USER@$EC2_HOST" "mkdir -p ~/blackjack"
-          scp -i ~/.ssh/id_ec2 docker-compose.prod.yml Caddyfile "$EC2_USER@$EC2_HOST:~/blackjack/"
+          ssh -i ~/.ssh/id_ec2 "$EC2_USER@$EC2_HOST" "mkdir -p ~/blackjack/frontend/dist"
+          scp -i ~/.ssh/id_ec2 docker-compose.prod.yml Caddyfile frontend-dist.tar.gz "$EC2_USER@$EC2_HOST:~/blackjack/"
 
       - name: Log in to GHCR on EC2
         env:
@@ -140,7 +182,7 @@ jobs:
           printf '%s\n' "$GHCR_TOKEN" | ssh -i ~/.ssh/id_ec2 "$EC2_USER@$EC2_HOST" \
             "docker login ghcr.io -u '$GHCR_USER' --password-stdin"
 
-      - name: Pull image, restart containers and verify health
+      - name: Update frontend, pull image, restart containers and verify health
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
@@ -155,6 +197,13 @@ jobs:
             exit 1
           fi
 
+          mkdir -p ~/blackjack/frontend/dist ~/blackjack/frontend/dist_new
+          rm -rf ~/blackjack/frontend/dist_new/*
+          tar -xzf ~/blackjack/frontend-dist.tar.gz -C ~/blackjack/frontend/dist_new
+          rm -rf ~/blackjack/frontend/dist/*
+          cp -a ~/blackjack/frontend/dist_new/. ~/blackjack/frontend/dist/
+          rm -rf ~/blackjack/frontend/dist_new ~/blackjack/frontend-dist.tar.gz
+
           docker compose -f docker-compose.prod.yml pull app
           docker compose -f docker-compose.prod.yml up -d --remove-orphans
           docker compose -f docker-compose.prod.yml exec -T caddy caddy reload --config /etc/caddy/Caddyfile || true
@@ -164,13 +213,24 @@ jobs:
           for i in $(seq 1 30); do
             if docker compose -f docker-compose.prod.yml exec -T caddy \
               wget -qO- http://app:8080/actuator/health 2>/dev/null | grep -q '"status":"UP"'; then
-              echo "Despliegue verificado: aplicacion UP."
-              exit 0
+              echo "Backend verificado: aplicacion UP."
+              break
+            fi
+            if [ "$i" -eq 30 ]; then
+              echo "ERROR: La aplicacion no respondio UP tras 90 segundos."
+              docker compose -f docker-compose.prod.yml logs --tail=80 app
+              exit 1
             fi
             sleep 3
           done
 
-          echo "ERROR: La aplicacion no respondio UP tras 90 segundos."
-          docker compose -f docker-compose.prod.yml logs --tail=80 app
+          if docker compose -f docker-compose.prod.yml exec -T caddy \
+            wget -qO- http://127.0.0.1/ 2>/dev/null | grep -qi '<div id="root"></div>'; then
+            echo "Frontend verificado: Caddy sirve index.html en /."
+            exit 0
+          fi
+
+          echo "ERROR: Caddy no devolvio el frontend esperado en /."
+          docker compose -f docker-compose.prod.yml logs --tail=60 caddy
           exit 1
           EOF

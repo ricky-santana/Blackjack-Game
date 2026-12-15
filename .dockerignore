@@ -1,8 +1,13 @@
 target/
+frontend/
 .git/
+.github/
 .idea/
 .vscode/
 .env
+.env.*
 .DS_Store
 skills/
+Caddyfile
+docker-compose*.yml
 *.md

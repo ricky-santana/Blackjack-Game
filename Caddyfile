@@ -1,19 +1,29 @@
 # Detras de Amazon CloudFront (terminacion TLS en el borde) y acceso HTTP local/directo:
 :80 {
+	encode zstd gzip
+
+	@api path /games /games/* /ranking /ranking/* /actuator /actuator/* /swagger-ui.html /swagger-ui /swagger-ui/* /v3/api-docs /v3/api-docs/*
 	@from_cloudfront header CloudFront-Forwarded-Proto https
-	handle @from_cloudfront {
-		reverse_proxy app:8080 {
-			header_up X-Forwarded-Proto https
+
+	handle @api {
+		handle @from_cloudfront {
+			reverse_proxy app:8080 {
+				header_up X-Forwarded-Proto https
+			}
+		}
+		handle {
+			reverse_proxy app:8080
 		}
 	}
+
 	handle {
-		reverse_proxy app:8080
+		root * /srv/frontend
+		header /assets/* Cache-Control "public, max-age=31536000, immutable"
+		header /index.html Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
 	}
 }
 
 # Si en el futuro conectas un dominio propio directo a la EC2 (sin CloudFront),
-# sustituye el bloque ":80" anterior por este para activar HTTPS automatico con Let's Encrypt:
-#
-# tudominio.com {
-# 	reverse_proxy app:8080
-# }
+# sustituye ":80" por tu dominio (p. ej. "tudominio.com") para activar HTTPS automatico.
