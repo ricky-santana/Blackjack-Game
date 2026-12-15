@@ -154,6 +154,39 @@
 	<build>
 		<plugins>
 			<plugin>
+				<groupId>org.pitest</groupId>
+				<artifactId>pitest-maven</artifactId>
+				<version>1.30.2</version>
+				<dependencies>
+					<dependency>
+						<groupId>org.pitest</groupId>
+						<artifactId>pitest-junit5-plugin</artifactId>
+						<version>1.2.3</version>
+					</dependency>
+				</dependencies>
+				<configuration>
+					<mutationThreshold>85</mutationThreshold>
+					<targetClasses>
+						<param>com.blackjack.blackjackgame.game.domain.*</param>
+						<param>com.blackjack.blackjackgame.game.application.*</param>
+						<param>com.blackjack.blackjackgame.ranking.domain.*</param>
+						<param>com.blackjack.blackjackgame.ranking.application.*</param>
+					</targetClasses>
+					<targetTests>
+						<param>com.blackjack.blackjackgame.game.domain.*Test</param>
+						<param>com.blackjack.blackjackgame.game.application.*Test</param>
+						<param>com.blackjack.blackjackgame.ranking.domain.*Test</param>
+						<param>com.blackjack.blackjackgame.ranking.application.*Test</param>
+					</targetTests>
+					<threads>4</threads>
+					<timestampedReports>false</timestampedReports>
+					<outputFormats>
+						<param>HTML</param>
+						<param>XML</param>
+					</outputFormats>
+				</configuration>
+			</plugin>
+			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>0.8.13</version>
