@@ -48,6 +48,18 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+      - name: Run PITest mutation testing (domain & application)
+        run: ./mvnw -B test-compile org.pitest:pitest-maven:mutationCoverage
+
+      - name: Upload PITest mutation report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pitest-report
+          path: target/pit-reports
+          retention-days: 14
+          if-no-files-found: ignore
+
   frontend-build:
     name: Build Frontend (React + Vite)
     runs-on: ubuntu-latest

@@ -7,11 +7,9 @@ import {
   type GameResponseDto,
   type PlayerRankingResponseDto,
 } from './types/api';
-import { playCardSound, playResultSound, playStandSound } from './utils/sound';
 
 const STORAGE_NICKNAME_KEY = 'blackjack.playerNickName';
 const STORAGE_GAME_ID_KEY = 'blackjack.activeGameId';
-const STORAGE_SOUND_KEY = 'blackjack.soundEnabled';
 
 function readStorage(key: string): string {
   try {
@@ -43,9 +41,6 @@ export function App() {
   );
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isRankingOpen, setIsRankingOpen] = useState<boolean>(false);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(
-    () => readStorage(STORAGE_SOUND_KEY) !== 'false',
-  );
   const [apiStatus, setApiStatus] = useState<'checking' | 'up' | 'down'>('checking');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -102,14 +97,6 @@ export function App() {
     return () => controller.abort();
   }, [loadRanking]);
 
-  const handleToggleSound = () => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      writeStorage(STORAGE_SOUND_KEY, String(next));
-      return next;
-    });
-  };
-
   const handleNicknameChange = (value: string) => {
     setNickname(value);
     if (errorMessage) setErrorMessage(null);
@@ -134,10 +121,7 @@ export function App() {
       setApiStatus('up');
 
       if (created.status === 'FINISHED') {
-        playResultSound(created.finalResult, soundEnabled);
         void loadRanking();
-      } else {
-        playCardSound(soundEnabled);
       }
     } catch (error) {
       setErrorMessage(
@@ -148,7 +132,7 @@ export function App() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [nickname, isSubmitting, soundEnabled, loadRanking]);
+  }, [nickname, isSubmitting, loadRanking]);
 
   const handleHit = useCallback(async () => {
     if (!game || game.status !== 'IN_PROGRESS' || isSubmitting) return;
@@ -162,10 +146,7 @@ export function App() {
 
       if (updated.status === 'FINISHED') {
         writeStorage(STORAGE_GAME_ID_KEY, null);
-        playResultSound(updated.finalResult, soundEnabled);
         void loadRanking();
-      } else {
-        playCardSound(soundEnabled);
       }
     } catch (error) {
       setErrorMessage(
@@ -176,20 +157,18 @@ export function App() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [game, isSubmitting, soundEnabled, loadRanking]);
+  }, [game, isSubmitting, loadRanking]);
 
   const handleStand = useCallback(async () => {
     if (!game || game.status !== 'IN_PROGRESS' || isSubmitting) return;
 
     setIsSubmitting(true);
     setErrorMessage(null);
-    playStandSound(soundEnabled);
 
     try {
       const updated = await blackjackApi.stand(game.id);
       setGame(updated);
       writeStorage(STORAGE_GAME_ID_KEY, null);
-      playResultSound(updated.finalResult, soundEnabled);
       void loadRanking();
     } catch (error) {
       setErrorMessage(
@@ -200,7 +179,7 @@ export function App() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [game, isSubmitting, soundEnabled, loadRanking]);
+  }, [game, isSubmitting, loadRanking]);
 
   const handleChangePlayer = () => {
     if (isSubmitting) return;
@@ -281,39 +260,6 @@ export function App() {
               <span>{game.playerNickName}</span>
             </button>
           )}
-
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={handleToggleSound}
-            title={soundEnabled ? 'Silenciar efectos' : 'Activar efectos de sonido'}
-            aria-label={soundEnabled ? 'Silenciar efectos' : 'Activar efectos de sonido'}
-            aria-pressed={soundEnabled}
-          >
-            {soundEnabled ? (
-              <svg viewBox="0 0 24 24" className="icon-svg" aria-hidden="true">
-                <path
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M11 5L6 9H2v6h4l5 4V5zm4.54 3.46a5 5 0 0 1 0 7.07m2.83-9.9a9 9 0 0 1 0 12.73"
-                />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" className="icon-svg" aria-hidden="true">
-                <path
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M11 5L6 9H2v6h4l5 4V5zm11 4l-6 6m0-6l6 6"
-                />
-              </svg>
-            )}
-          </button>
 
           <a
             href="/swagger-ui.html"
