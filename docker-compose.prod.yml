@@ -13,9 +13,11 @@ services:
     mem_limit: 450m
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
-      interval: 10s
+      interval: 60s
       timeout: 5s
       retries: 5
+      start_period: 20s
+      start_interval: 5s
     logging:
       driver: json-file
       options:
@@ -37,10 +39,11 @@ services:
     mem_limit: 512m
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD"]
-      interval: 10s
+      interval: 60s
       timeout: 5s
       retries: 10
       start_period: 25s
+      start_interval: 5s
     logging:
       driver: json-file
       options:
