@@ -1,9 +1,17 @@
-# Acceso temporal por IP en HTTP (http://13.50.232.137)
+# Detras de Amazon CloudFront (terminacion TLS en el borde) y acceso HTTP local/directo:
 :80 {
-	reverse_proxy app:8080
+	@from_cloudfront header CloudFront-Forwarded-Proto https
+	handle @from_cloudfront {
+		reverse_proxy app:8080 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+	handle {
+		reverse_proxy app:8080
+	}
 }
 
-# Cuando tengas tu dominio apuntando a la IP de la EC2 (registro DNS A -> 13.50.232.137),
+# Si en el futuro conectas un dominio propio directo a la EC2 (sin CloudFront),
 # sustituye el bloque ":80" anterior por este para activar HTTPS automatico con Let's Encrypt:
 #
 # tudominio.com {
