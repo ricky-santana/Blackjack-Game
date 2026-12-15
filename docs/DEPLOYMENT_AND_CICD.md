@@ -84,7 +84,7 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    PUSH["Push / PR a main"] --> VERIFY["1. verify\n(ubuntu-latest · JDK 21)\n./mvnw -B verify\nArchUnit · Testcontainers · JaCoCo >= 90%"]
+    PUSH["Push / PR a main"] --> VERIFY["1. verify\n(ubuntu-latest · JDK 21)\n./mvnw -B verify + PITest >= 85%\nArchUnit · Testcontainers · JaCoCo >= 90%"]
     PUSH --> FRONT["2. frontend-build\n(ubuntu-latest · Node 24)\nnpm ci && npm run build\nartefacto frontend-dist"]
     VERIFY --> DOCKER["3. docker-build\n(ubuntu-24.04-arm · nativo ARM64)\nBuild + Push a GHCR\n(:latest y :commit-sha)"]
     DOCKER -->|"solo push / manual"| DEPLOY["4. deploy\n(SSH + SCP a AWS EC2)\nactualiza dist + pull app + up -d\ndoble smoke test (/health y /)"]
@@ -92,6 +92,7 @@ flowchart LR
 ```
 
 ### Detalles clave de seguridad y fiabilidad del CD
+* **Flujo validado de extremo a extremo (PR → Merge a `main`):** verificado mediante rama dedicada (`feat/pitest-mutation-testing`): en *Pull Request* se ejecutan `verify` (con JaCoCo + PITest y subida de `jacoco-report` y `pitest-report`), `frontend-build` y `docker-build` (`push: false`), omitiendo `deploy`; al hacer *Merge* a `main`, se lanzan los 4 jobs completos y se actualiza producción automáticamente.
 * **Runner nativo ARM64 (`ubuntu-24.04-arm`):** construye la imagen `linux/arm64` sin emulación QEMU y la publica en **GitHub Container Registry (`ghcr.io`)** con caché de capas (`type=gha`).
 * **Credenciales efímeras en la EC2:** el job `deploy` autentica temporalmente contra `ghcr.io` en la EC2 usando `GITHUB_TOKEN` (`packages: read`, válido para repos públicos o privados) y garantiza `docker logout ghcr.io` al salir mediante `trap ... EXIT`.
 * **Actualización sin pérdida de datos ni downtime de BD:** se transfiere el bundle del front en un único `tar.gz`, se renueva el contenido de `~/blackjack/frontend/dist/` preservando el *inode* del *bind mount* (eliminando assets con hashes antiguos), se recrea únicamente `app` y se recarga Caddy. **MongoDB y MySQL mantienen sus volúmenes y siguen activos.**

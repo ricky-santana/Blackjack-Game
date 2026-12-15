@@ -2,7 +2,7 @@
 
 [← Volver al README principal](../README.md) · [Reglas y API](./GAME_RULES_AND_API.md) · [Arquitectura](./ARCHITECTURE.md) · [Frontend](./FRONTEND.md) · [Despliegue AWS y CI/CD](./DEPLOYMENT_AND_CICD.md)
 
-La calidad del backend se valida de forma automatizada en cada build (`./mvnw -B verify`) mediante **24 clases de test** que cubren desde las reglas puras del dominio hasta pruebas *End-to-End* contra contenedores reales de MongoDB y MySQL, blindadas por **ArchUnit** y un *Quality Gate* de cobertura **JaCoCo ≥ 90 %**.
+La calidad del backend se valida de forma automatizada en cada build (`./mvnw -B verify` + PITest) mediante **24 clases de test** que cubren desde las reglas puras del dominio hasta pruebas *End-to-End* contra contenedores reales de MongoDB y MySQL, blindadas por **ArchUnit**, un *Quality Gate* de cobertura **JaCoCo ≥ 90 %** y **Mutation Testing con PITest (96 % de mutantes muertos, umbral ≥ 85 %)**.
 
 ---
 
@@ -49,7 +49,31 @@ ArchUnit analiza el bytecode de `com.blackjack.blackjackgame` (excluyendo tests)
 
 ---
 
-## 5. Observabilidad Nivel 3 (Sin Contaminar el Dominio)
+## 5. Mutation Testing con PITest (`pitest-maven`)
+
+Mientras **JaCoCo (`>= 90 %`)** verifica qué líneas se ejecutan, **PITest** (`pitest-maven:1.30.2` + `pitest-junit5-plugin:1.2.3`) inyecta mutaciones en el bytecode (invierte condicionales, altera fronteras como `< 17` o `> 21`, elimina llamadas `void`, sustituye valores de retorno) y comprueba que los tests realmente fallen y **maten** cada mutante.
+
+### Alcance y diseño de la configuración (`pom.xml`)
+* **Foco en el núcleo hexagonal puro:** `<targetClasses>` y `<targetTests>` apuntan exclusivamente a `..domain..` y `..application..` de `game` y `ranking` (**19 clases de producción** y **15 clases de test unitarios**), excluyendo Testcontainers y ArchUnit para ejecutar la suite de mutación completa en pocos segundos tanto en local como en CI.
+* ***Quality Gate* en GitHub Actions:** umbral obligatorio `<mutationThreshold>85</mutationThreshold>` en el job `verify`, subiendo el reporte HTML/XML como artefacto (`pitest-report`, retención 14 días).
+
+### Resultados reales verificados (`target/pit-reports/index.html`)
+
+| Paquete | Clases | Line Coverage | Mutation Coverage | Test Strength |
+| :--- | :---: | :---: | :---: | :---: |
+| `game.application.usecase` | 4 | `100 %` (`47/47`) | **`100 %`** (`15/15`) | `100 %` (`15/15`) |
+| `game.domain.model` | 7 | `99 %` (`187/189`) | **`94 %`** (`114/121`) | `97 %` (`114/117`) |
+| `game.domain.model.card` | 3 | `97 %` (`33/34`) | **`80 %`** (`4/5`) | `100 %` (`4/4`) |
+| `game.domain.model.player` | 2 | `100 %` (`24/24`) | **`100 %`** (`14/14`) | `100 %` (`14/14`) |
+| `ranking.application.usecase` | 2 | `100 %` (`17/17`) | **`100 %`** (`4/4`) | `100 %` (`4/4`) |
+| `ranking.domain.model` | 1 | `100 %` (`34/34`) | **`100 %`** (`29/29`) | `100 %` (`29/29`) |
+| **Total núcleo (`domain` + `application`)** | **19** | **`99 %` (`342/345`)** | **`96 %` (`180/188`)** | **`98 %` (`180/183`)** |
+
+*Destacan con **100 % de Mutation Coverage**: el agregado raíz `Game` (`52/52`), `PlayerRanking` (`29/29`), `Deck` (`10/10`), `Player`/`PlayerNickName` (`14/14`) y el 100 % de los casos de uso de `game` y `ranking`.*
+
+---
+
+## 6. Observabilidad Nivel 3 (Sin Contaminar el Dominio)
 
 Toda la observabilidad reside exclusivamente en la capa `infrastructure`, manteniendo `domain` y `application` libres de `SLF4J` y `Micrometer`:
 
@@ -66,12 +90,16 @@ Formato `clave=valor` listo para agregadores de logs (CloudWatch, ELK, Loki), tr
 
 ---
 
-## 6. Comandos de Verificación Local
+## 7. Comandos de Verificación Local
 
 ```bash
 # Ejecutar toda la suite (unitarios, ArchUnit, Testcontainers y umbral JaCoCo >= 90 %)
 ./mvnw verify
 
-# Ver reporte de cobertura generado en navegador (macOS)
+# Ejecutar mutation testing con PITest sobre domain y application (umbral >= 85 %)
+./mvnw test-compile org.pitest:pitest-maven:mutationCoverage
+
+# Ver reportes generados en navegador (macOS)
 open target/site/jacoco/index.html
+open target/pit-reports/index.html
 ```
