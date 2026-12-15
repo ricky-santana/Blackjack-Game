@@ -1,0 +1,11 @@
+# Acceso temporal por IP en HTTP (http://13.50.232.137)
+:80 {
+	reverse_proxy app:8080
+}
+
+# Cuando tengas tu dominio apuntando a la IP de la EC2 (registro DNS A -> 13.50.232.137),
+# sustituye el bloque ":80" anterior por este para activar HTTPS automatico con Let's Encrypt:
+#
+# tudominio.com {
+# 	reverse_proxy app:8080
+# }
