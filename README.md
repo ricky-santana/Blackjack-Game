@@ -7,7 +7,7 @@
 ![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
 ![React 19 + TS](https://img.shields.io/badge/React%2019-TypeScript-61DAFB?logo=react&logoColor=black)
 ![AWS EC2 + CloudFront](https://img.shields.io/badge/AWS-EC2%20ARM64%20%2B%20CloudFront-FF9900?logo=amazonaws&logoColor=white)
-![JaCoCo >= 90%](https://img.shields.io/badge/JaCoCo%20Coverage-%E2%89%A5%2090%25-2ea44f)
+![JaCoCo 98%](https://img.shields.io/badge/JaCoCo%20Coverage-98%25%20(%E2%89%A590%25)-2ea44f)
 ![PITest 96%](https://img.shields.io/badge/PITest%20Mutation-96%25%20(%E2%89%A585%25)-2ea44f)
 
 Aplicación **Full-Stack de Blackjack** construida con estándares de producción: **Arquitectura Hexagonal estricta + DDD**, **persistencia políglota (MongoDB + MySQL)**, **tests deterministas y End-to-End con Testcontainers**, frontend en **React + TypeScript** y despliegue automatizado (**CI/CD**) en **AWS EC2 ARM64** tras **Amazon CloudFront (HTTPS)**.
@@ -42,8 +42,12 @@ Toda la documentación técnica del proyecto está organizada de forma modular e
 * **Arquitectura Hexagonal estricta y *Vertical Slicing*:** las capas `domain` y `application` son **Java 100 % puro** (sin Spring, JPA ni MongoDB), ensambladas explícitamente mediante *Composition Root* (`GameBeanConfig`, `RankingBeanConfig`) y protegidas por **6 reglas ArchUnit**.
 * **Modelo de dominio rico y anti-trampas:** el agregado raíz `Game` encapsula sus invariantes (patrón *Snapshot/Memento* `GameSnapshot`), aplica la regla **S17** del crupier y **Auto-Stand en 21**, y decide qué cartas son visibles para no filtrar jamás la carta oculta ni el mazo restante.
 * **Persistencia políglota optimizada:** **MongoDB 7.0** almacena el agregado completo de cada partida con bloqueo optimista (`@Version`), mientras que **MySQL 8.4** (migrado con **Flyway**) mantiene el ranking acumulado cacheado con **Caffeine** (`@Cacheable` / `@CacheEvict`), conectado por eventos de dominio en orden *Post-Save*.
-* **Calidad verificada en cada cambio:** **24 clases de test** (unitarios deterministas, `@WebMvcTest`, ArchUnit y E2E reales con **Testcontainers**), *Quality Gate* **JaCoCo ≥ 90 %** y **Mutation Testing con PITest** (**96 %** mutantes muertos / **98 %** *Test Strength* en `domain` y `application`, umbral obligatorio `>= 85 %` en CI).
-* **Producción real y portable en AWS (`$0` extra en CDN):** una única instancia **EC2 `t4g.small` ARM64** con Docker Compose (`app`, `mongo`, `mysql`, `caddy`), bases de datos sin puertos públicos, **Amazon CloudFront** para terminación TLS, optimizaciones de RAM/CPU basadas en métricas reales y **CI/CD automático en 4 jobs** (runner nativo `ubuntu-24.04-arm` + GHCR + doble *smoke test*).
+* **Calidad verificada en cada cambio:** **24 clases de test** (unitarios deterministas, `@WebMvcTest`, ArchUnit y E2E reales con **Testcontainers**), cobertura **JaCoCo 98 % instrucciones / 91 % ramas / 97.7 % líneas** (*Quality Gate* `≥ 90 %`) y **Mutation Testing con PITest** (**96 %** mutantes muertos / **98 %** *Test Strength* en `domain` y `application`, umbral obligatorio `≥ 85 %` en CI).
+* **Producción real y portable en AWS (`$0` extra en CDN):** una única instancia **EC2 `t4g.small` ARM64** con Docker Compose (`app`, `mongo`, `mysql`, `caddy`), bases de datos sin puertos públicos, **Amazon CloudFront** para terminación TLS, optimizaciones de RAM/CPU basadas en métricas reales y **CI/CD automático en 4 jobs (`2m 16s`)** (runner nativo `ubuntu-24.04-arm` + GHCR + doble *smoke test*).
+
+### Pipeline CI/CD en producción (GitHub Actions · `2m 16s`)
+
+![Ejecución real del pipeline CI/CD en GitHub Actions](./docs/images/ci-cd.png)
 
 ---
 
