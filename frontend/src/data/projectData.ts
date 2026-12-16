@@ -162,6 +162,24 @@ export const HERO_KPIS: KpiStat[] = [
   },
 ];
 
+export const STACK_ITEMS: string[] = [
+  'Java 21',
+  'Spring Boot 4.1.2',
+  'MongoDB 7.0',
+  'MySQL 8.4',
+  'Flyway',
+  'Caffeine',
+  'ArchUnit',
+  'Testcontainers',
+  'JaCoCo',
+  'PITest',
+  'React 19 + TypeScript',
+  'Caddy 2',
+  'AWS EC2 ARM64',
+  'CloudFront',
+  'GitHub Actions',
+];
+
 export const GAME_RULES: RuleCard[] = [
   {
     tag: 'S17',

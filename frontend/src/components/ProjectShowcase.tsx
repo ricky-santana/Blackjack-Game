@@ -19,6 +19,7 @@ import {
   ROADMAP_ITEMS,
   SAMPLE_IN_PROGRESS_GAME,
   SAMPLE_PROBLEM_DETAIL,
+  STACK_ITEMS,
   TEST_STRATEGY_CARDS,
   type ArchitectureLayer,
   type InfraNode,
@@ -273,6 +274,19 @@ export function ProjectShowcase({
                 <div className="kpi-card__label">{kpi.label}</div>
                 <p className="kpi-card__detail">{kpi.detail}</p>
               </article>
+            ))}
+          </div>
+
+          <div className="stack-line" aria-label="Stack tecnológico">
+            {STACK_ITEMS.map((item, idx) => (
+              <span key={item} className="stack-line__item">
+                {item}
+                {idx < STACK_ITEMS.length - 1 && (
+                  <span className="stack-line__sep" aria-hidden="true">
+                    ·
+                  </span>
+                )}
+              </span>
             ))}
           </div>
         </div>

@@ -1827,6 +1827,30 @@ a:focus-visible {
   line-height: 1.4;
 }
 
+.stack-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(243, 217, 139, 0.14);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.stack-line__item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.stack-line__sep {
+  margin: 0 8px;
+  color: var(--gold);
+  opacity: 0.55;
+}
+
 /* Hairline Editorial 2x2 Grid (breaks 4-card repetition) */
 .hairline-grid {
   display: grid;
