@@ -310,34 +310,25 @@ export function App() {
           </button>
         </nav>
 
-        <div className="topbar__controls">
-          {route === 'table' && game && (
-            <button
-              type="button"
-              className="player-chip"
-              onClick={handleChangePlayer}
-              disabled={game.status === 'IN_PROGRESS' || isSubmitting}
-              title={
-                game.status === 'IN_PROGRESS'
-                  ? 'Termina la mano actual para cambiar de jugador'
-                  : 'Cambiar de jugador'
-              }
-            >
-              <span className="player-chip__dot" />
-              <span>{game.playerNickName}</span>
-            </button>
-          )}
+        {route === 'table' && (
+          <div className="topbar__controls">
+            {game && (
+              <button
+                type="button"
+                className="player-chip"
+                onClick={handleChangePlayer}
+                disabled={game.status === 'IN_PROGRESS' || isSubmitting}
+                title={
+                  game.status === 'IN_PROGRESS'
+                    ? 'Termina la mano actual para cambiar de jugador'
+                    : 'Cambiar de jugador'
+                }
+              >
+                <span className="player-chip__dot" />
+                <span>{game.playerNickName}</span>
+              </button>
+            )}
 
-          <a
-            href="/swagger-ui.html"
-            target="_blank"
-            rel="noreferrer"
-            className="topbar__link"
-          >
-            API Docs
-          </a>
-
-          {route === 'table' && (
             <button
               type="button"
               className="btn btn--outline ranking-trigger"
@@ -348,8 +339,8 @@ export function App() {
                 <span className="ranking-trigger__count">{rankings.length}</span>
               )}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </header>
 
       {route === 'table' && errorMessage && (
