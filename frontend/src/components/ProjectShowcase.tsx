@@ -274,10 +274,15 @@ export function ProjectShowcase({
             ))}
           </div>
 
-          <div className="stack-ribbon" aria-label="Stack tecnológico">
-            {STACK_PILLS.map((item) => (
-              <span key={item} className="stack-pill">
+          <div className="stack-line" aria-label="Stack tecnológico">
+            {STACK_PILLS.map((item, idx) => (
+              <span key={item} className="stack-line__item">
                 {item}
+                {idx < STACK_PILLS.length - 1 && (
+                  <span className="stack-line__sep" aria-hidden="true">
+                    ·
+                  </span>
+                )}
               </span>
             ))}
           </div>

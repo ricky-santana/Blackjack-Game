@@ -264,7 +264,7 @@ export function App() {
         : 'Sin conexión';
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${route === 'table' ? 'app-shell--table' : 'app-shell--project'}`}>
       <header className={`topbar ${route === 'project' ? 'topbar--project' : 'topbar--table'}`}>
         <div className="topbar__brand">
           <button

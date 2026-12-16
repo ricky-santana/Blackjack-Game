@@ -86,6 +86,66 @@ a:focus-visible {
   gap: 14px;
 }
 
+@media (min-width: 1061px) {
+  .app-shell--table {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app-shell--table .casino-table {
+    min-height: 0;
+    padding: 20px 26px 20px;
+    gap: 12px;
+  }
+
+  .app-shell--table .hand-zone {
+    gap: 10px;
+  }
+
+  .app-shell--table .table-center {
+    min-height: 58px;
+  }
+
+  .app-shell--table .card-row {
+    min-height: 136px;
+  }
+}
+
+@media (min-width: 1061px) and (max-height: 820px) {
+  .app-shell--table {
+    padding: 10px 18px 14px;
+    gap: 10px;
+  }
+
+  .app-shell--table .casino-table {
+    padding: 16px 24px 16px;
+    gap: 8px;
+  }
+
+  .app-shell--table .hand-zone {
+    gap: 8px;
+  }
+
+  .app-shell--table .card-row {
+    min-height: 124px;
+  }
+
+  .app-shell--table .playing-card {
+    width: 88px;
+    height: 124px;
+    padding: 6px 8px;
+  }
+
+  .app-shell--table .playing-card__court {
+    width: 46px;
+    height: 60px;
+  }
+
+  .app-shell--table .table-center {
+    min-height: 48px;
+  }
+}
+
 .topbar {
   display: flex;
   align-items: center;
@@ -1767,20 +1827,28 @@ a:focus-visible {
   line-height: 1.4;
 }
 
-.stack-ribbon {
+.stack-line {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 4px 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(243, 217, 139, 0.14);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
 }
 
-.stack-pill {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(243, 217, 139, 0.16);
+.stack-line__item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.stack-line__sep {
+  margin: 0 8px;
+  color: var(--gold);
+  opacity: 0.55;
 }
 
 /* Section Headers */
