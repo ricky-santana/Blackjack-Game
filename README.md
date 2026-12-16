@@ -17,6 +17,7 @@ Aplicación **Full-Stack de Blackjack** construida con estándares de producció
 ## 🌐 Demo en Vivo (Producción AWS)
 
 * **Jugar ahora (Mesa de Blackjack):** [https://d20cenhi1qaasn.cloudfront.net/](https://d20cenhi1qaasn.cloudfront.net/)
+* **Making of interactivo (Arquitectura, PITest y AWS):** [https://d20cenhi1qaasn.cloudfront.net/making-of](https://d20cenhi1qaasn.cloudfront.net/making-of)
 * **API Docs interactiva (Swagger UI / OpenAPI):** [https://d20cenhi1qaasn.cloudfront.net/swagger-ui.html](https://d20cenhi1qaasn.cloudfront.net/swagger-ui.html)
 * **Estado de salud (Spring Actuator):** [https://d20cenhi1qaasn.cloudfront.net/actuator/health](https://d20cenhi1qaasn.cloudfront.net/actuator/health)
 
@@ -31,7 +32,7 @@ Toda la documentación técnica del proyecto está organizada de forma modular e
 | **[♠️ Reglas del Blackjack y Contrato REST](./docs/GAME_RULES_AND_API.md)** | Reglas S17, As dinámico (`11/1`), *Auto-Stand* en 21, anti-trampas en dominio, los 5 endpoints con ejemplos JSON y errores RFC 9457 (`ProblemDetail`). |
 | **[🏛️ Arquitectura Hexagonal, DDD y Persistencia Políglota](./docs/ARCHITECTURE.md)** | *Vertical Slicing* (`game`, `ranking`, `shared`), *Composition Root*, patrón *Snapshot*, MongoDB + MySQL + Flyway + Caffeine, consistencia *Post-Save* (*Dual Write*) y evolución a *Transactional Outbox*. |
 | **[🧪 Testing, Calidad y Observabilidad](./docs/TESTING_AND_OBSERVABILITY.md)** | Pirámide de **24 clases de test**, `DeckProvider` determinista, las **6 reglas de ArchUnit**, **Testcontainers** (`mongo:7.0` + `mysql:8.4`), **JaCoCo ≥ 90 %**, **PITest Mutation Testing (96 %)**, logging por `gameId` y métrica Micrometer. |
-| **[🃏 Frontend Web (React + TypeScript + Vite)](./docs/FRONTEND.md)** | Diseño de la mesa de casino, tipado 1:1 con DTOs Java, cartas vectoriales SVG, recuperación de partida al recargar, proxy local seguro y servicio en el mismo origen con Caddy. |
+| **[🃏 Frontend Web (React + TypeScript + Vite)](./docs/FRONTEND.md)** | Mesa de casino y vista interactiva **Making of** (`/making-of`), navegación SPA (`Jugar` / `Making of`), tipado 1:1 con DTOs Java, cartas vectoriales SVG, recuperación de partida y servicio en el mismo origen con Caddy. |
 | **[☁️ Despliegue en AWS, Seguridad y Pipeline CI/CD](./docs/DEPLOYMENT_AND_CICD.md)** | Decisiones cloud, EC2 `t4g.small` ARM64 + Swap + AWS Budgets, Amazon CloudFront HTTPS, métricas reales (`docker stats`), pipeline de **4 jobs** y **2 incidencias reales resueltas en producción**. |
 
 ---
@@ -94,7 +95,8 @@ cd frontend
 npm ci
 VITE_API_TARGET=http://localhost:8080 npm run dev
 ```
-* Mesa de Blackjack local: `http://localhost:5173`
+* Mesa de Blackjack local (`Jugar`): `http://localhost:5173`
+* Making of interactivo local: `http://localhost:5173/making-of`
 
 ### 3. Ejecutar tests, ArchUnit, Testcontainers, JaCoCo (`>= 90 %`) y PITest (`>= 85 %`)
 ```bash
@@ -134,6 +136,5 @@ VITE_API_TARGET=http://localhost:8080 npm run dev
 
 ## 🗺️ Evolución Prevista (Roadmap)
 
-* **Presentación interactiva en el Frontend (`/proyecto`):** recorrido visual integrado en la propia web con diagrama clicable, métricas reales de producción e historial de decisiones.
 * **Módulo `account` (Fase 5):** registro y login ligero con `BCrypt`, billetera de fichas acumuladas y apuestas por mano.
 * **Evolución distribuida:** patrón **Transactional Outbox** para entornos multi-servicio asíncronos y asociación de dominio personalizado.

@@ -29,7 +29,7 @@ flowchart TB
 * **PaaS gratuitos (Render, Koyeb, Railway):** descartados como arquitectura principal por sus límites habituales de `512 MB` de RAM por servicio, suspensión por inactividad (*cold starts* elevados en JVM) y escasez actual de capas gratuitas nativas para MySQL gestionado.
 * **AWS EC2 (*Free Plan* — 6 meses / 184 días con créditos de `$100` a `$200 USD`):**
   * **Arquitectura portable sin *vendor lock-in*:** todo el stack corre contenerizado con `docker-compose.prod.yml` en una única EC2, sin depender de servicios propietarios de pago (ni RDS, ni ALB, ni ECS, ni NAT Gateway, ni Route 53). Si al finalizar el periodo de créditos se desea migrar a otro VPS Linux, basta trasladar `docker-compose.prod.yml`, `Caddyfile` y `.env`.
-  * **Gobierno de costes (`AWS Budgets`):** presupuesto mensual configurado (`blackjack-monthly-budget`, umbral `$25 USD`) con alertas por correo electrónico para monitorizar el consumo estimado (~`$18–19/mes` en créditos entre `t4g.small`, disco `30 GiB gp3` e IPv4 pública; tráfico saliente cubierto por los `100 GB/mes` gratuitos de AWS + `1 TB/mes` de CloudFront).
+  * **Gobierno de costes (`AWS Budgets`):** presupuesto mensual configurado (`blackjack-monthly-budget`, umbral `$10 USD`) con alertas por correo electrónico ante cualquier cargo que exceda los créditos del *Free Plan* (el consumo estimado de `~$18–19/mes` entre `t4g.small`, disco `30 GiB gp3` e IPv4 pública queda cubierto por créditos; el tráfico saliente lo cubren los `100 GB/mes` gratuitos de AWS + `1 TB/mes` de CloudFront).
 
 ### Especificaciones de la instancia EC2 (`t4g.small` ARM64)
 * **Instancia:** `t4g.small` (AWS Graviton2, arquitectura **ARM64 / `aarch64`**, `2 vCPU`, `2 GiB RAM`).
