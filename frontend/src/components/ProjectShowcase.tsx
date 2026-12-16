@@ -239,20 +239,20 @@ export function ProjectShowcase({
 
           <div className="project-hero__actions">
             <a
-              href="/swagger-ui.html"
+              href={GITHUB_REPO_URL}
               target="_blank"
               rel="noreferrer"
               className="btn btn--gold btn--lg project-link-btn"
             >
-              Abrir Swagger UI
+              Ver código en GitHub
             </a>
             <a
-              href={GITHUB_REPO_URL}
+              href="/swagger-ui.html"
               target="_blank"
               rel="noreferrer"
               className="btn btn--ghost btn--lg project-link-btn"
             >
-              Ver código en GitHub
+              Abrir Swagger UI
             </a>
             <a
               href={GITHUB_ACTIONS_URL}
@@ -289,13 +289,18 @@ export function ProjectShowcase({
          ============================================================ */}
       <section id="sec-api" className="project-section">
         <header className="section-header">
-          <span className="section-header__num">02 · DOMINIO Y CONTRATO HTTP</span>
-          <h2 className="section-header__title">Reglas de Blackjack, Anti-trampas y API REST</h2>
-          <p className="section-header__desc">
-            Toda la lógica de partida vive encapsulada en el servidor. El navegador nunca recibe el
-            mazo ni la carta oculta del crupier, y los errores siguen el estándar{' '}
-            <strong>RFC 9457 (ProblemDetail)</strong>.
-          </p>
+          <span className="section-header__index" aria-hidden="true">
+            02
+          </span>
+          <div className="section-header__body">
+            <span className="section-header__num">DOMINIO Y CONTRATO HTTP</span>
+            <h2 className="section-header__title">Reglas de Blackjack, Anti-trampas y API REST</h2>
+            <p className="section-header__desc">
+              Toda la lógica de partida vive encapsulada en el servidor. El navegador nunca recibe el
+              mazo ni la carta oculta del crupier, y los errores siguen el estándar{' '}
+              <strong>RFC 9457 (ProblemDetail)</strong>.
+            </p>
+          </div>
         </header>
 
         <div className="card-grid card-grid--4">
@@ -477,16 +482,21 @@ export function ProjectShowcase({
       {/* ============================================================
           03 · DISEÑO BACKEND: HEXAGONAL + DDD + PERSISTENCIA POLÍGLOTA
          ============================================================ */}
-      <section id="sec-arquitectura" className="project-section">
+      <section id="sec-arquitectura" className="project-section project-section--framed">
         <header className="section-header">
-          <span className="section-header__num">03 · ARQUITECTURA BACKEND</span>
-          <h2 className="section-header__title">
-            Arquitectura Hexagonal, Vertical Slicing y Persistencia Políglota
-          </h2>
-          <p className="section-header__desc">
-            Haz clic en cada capa para inspeccionar sus responsabilidades, sus reglas de aislamiento
-            y las clases reales del repositorio.
-          </p>
+          <span className="section-header__index" aria-hidden="true">
+            03
+          </span>
+          <div className="section-header__body">
+            <span className="section-header__num">ARQUITECTURA BACKEND</span>
+            <h2 className="section-header__title">
+              Arquitectura Hexagonal, Vertical Slicing y Persistencia Políglota
+            </h2>
+            <p className="section-header__desc">
+              Haz clic en cada capa para inspeccionar sus responsabilidades, sus reglas de aislamiento
+              y las clases reales del repositorio.
+            </p>
+          </div>
         </header>
 
         <div className="explorer-grid">
@@ -582,17 +592,22 @@ export function ProjectShowcase({
          ============================================================ */}
       <section id="sec-calidad" className="project-section">
         <header className="section-header">
-          <span className="section-header__num">04 · TEST STRATEGY</span>
-          <h2 className="section-header__title">
-            Test Strategy — 5 Niveles de Verificación
-          </h2>
-          <p className="section-header__desc">
-            Un 90 % de cobertura de líneas solo confirma qué código se ejecuta, no si los tests
-            detectarían un bug real. Por eso combinamos <strong>tests unitarios deterministas</strong>
-            , <strong>capa web y adaptadores</strong>, <strong>tests de arquitectura</strong>,{' '}
-            <strong>integración End-to-End</strong> con contenedores reales y{' '}
-            <strong>tests de mutación (96 %)</strong> sobre el núcleo.
-          </p>
+          <span className="section-header__index" aria-hidden="true">
+            04
+          </span>
+          <div className="section-header__body">
+            <span className="section-header__num">TEST STRATEGY</span>
+            <h2 className="section-header__title">
+              Test Strategy — 5 Niveles de Verificación
+            </h2>
+            <p className="section-header__desc">
+              Un 90 % de cobertura de líneas solo confirma qué código se ejecuta, no si los tests
+              detectarían un bug real. Por eso combinamos <strong>tests unitarios deterministas</strong>
+              , <strong>capa web y adaptadores</strong>, <strong>tests de arquitectura</strong>,{' '}
+              <strong>integración End-to-End</strong> con contenedores reales y{' '}
+              <strong>tests de mutación (96 %)</strong> sobre el núcleo.
+            </p>
+          </div>
         </header>
 
         <div className="card-grid card-grid--4">
@@ -726,15 +741,20 @@ export function ProjectShowcase({
          ============================================================ */}
       <section id="sec-frontend" className="project-section">
         <header className="section-header">
-          <span className="section-header__num">05 · FRONTEND WEB</span>
-          <h2 className="section-header__title">
-            React 19, TypeScript Estricto y Servicio Same-Origin tras Caddy
-          </h2>
-          <p className="section-header__desc">
-            Aunque el núcleo del proyecto es el backend Java/Spring, construí esta interfaz con
-            apoyo de IA como acelerador, dirigiendo cada decisión de diseño, el contrato tipado 1:1
-            contra los DTOs del servidor, la seguridad CORS y el servicio same-origin tras Caddy.
-          </p>
+          <span className="section-header__index" aria-hidden="true">
+            05
+          </span>
+          <div className="section-header__body">
+            <span className="section-header__num">FRONTEND WEB</span>
+            <h2 className="section-header__title">
+              React 19, TypeScript Estricto y Servicio Same-Origin tras Caddy
+            </h2>
+            <p className="section-header__desc">
+              Aunque el núcleo del proyecto es el backend Java/Spring, construí esta interfaz con
+              apoyo de IA como acelerador, dirigiendo cada decisión de diseño, el contrato tipado 1:1
+              contra los DTOs del servidor, la seguridad CORS y el servicio same-origin tras Caddy.
+            </p>
+          </div>
         </header>
 
         <div className="card-grid card-grid--4">
@@ -784,16 +804,21 @@ export function ProjectShowcase({
       {/* ============================================================
           06 · INFRAESTRUCTURA AWS, CI/CD, RAM REAL E INCIDENCIAS
          ============================================================ */}
-      <section id="sec-aws" className="project-section">
+      <section id="sec-aws" className="project-section project-section--framed">
         <header className="section-header">
-          <span className="section-header__num">06 · CLOUD, DEVOPS Y PRODUCCIÓN REAL</span>
-          <h2 className="section-header__title">
-            Infraestructura AWS ARM64, Pipeline CI/CD e Incidencias Resueltas
-          </h2>
-          <p className="section-header__desc">
-            Un despliegue real, portable y medido: pulsa cada nodo de la arquitectura para ver cómo
-            viaja una petición desde el navegador hasta MongoDB y MySQL.
-          </p>
+          <span className="section-header__index" aria-hidden="true">
+            06
+          </span>
+          <div className="section-header__body">
+            <span className="section-header__num">CLOUD, DEVOPS Y PRODUCCIÓN REAL</span>
+            <h2 className="section-header__title">
+              Infraestructura AWS ARM64, Pipeline CI/CD e Incidencias Resueltas
+            </h2>
+            <p className="section-header__desc">
+              Un despliegue real, portable y medido: pulsa cada nodo de la arquitectura para ver cómo
+              viaja una petición desde el navegador hasta MongoDB y MySQL.
+            </p>
+          </div>
         </header>
 
         {/* Interactive Production Topology */}
@@ -961,12 +986,17 @@ export function ProjectShowcase({
          ============================================================ */}
       <section id="sec-roadmap" className="project-section">
         <header className="section-header">
-          <span className="section-header__num">07 · EVOLUCIÓN FUTURA</span>
-          <h2 className="section-header__title">Roadmap Técnico</h2>
-          <p className="section-header__desc">
-            La base hexagonal y el pipeline CI/CD dejan el terreno listo para crecer sin reescribir
-            el núcleo actual.
-          </p>
+          <span className="section-header__index" aria-hidden="true">
+            07
+          </span>
+          <div className="section-header__body">
+            <span className="section-header__num">EVOLUCIÓN FUTURA</span>
+            <h2 className="section-header__title">Roadmap Técnico</h2>
+            <p className="section-header__desc">
+              La base hexagonal y el pipeline CI/CD dejan el terreno listo para crecer sin reescribir
+              el núcleo actual.
+            </p>
+          </div>
         </header>
 
         <div className="card-grid card-grid--3">
