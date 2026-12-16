@@ -12,12 +12,13 @@ import {
   GITHUB_REPO_URL,
   HERO_KPIS,
   INFRA_NODES,
+  JACOCO_HIGHLIGHT_ROWS,
+  JACOCO_SUMMARY,
   PITEST_ROWS,
   PRODUCTION_INCIDENTS,
   ROADMAP_ITEMS,
   SAMPLE_IN_PROGRESS_GAME,
   SAMPLE_PROBLEM_DETAIL,
-  STACK_PILLS,
   TEST_STRATEGY_CARDS,
   type ArchitectureLayer,
   type InfraNode,
@@ -39,6 +40,7 @@ export function ProjectShowcase({
 }: ProjectShowcaseProps) {
   const [activeChapter, setActiveChapter] = useState<string>(CHAPTERS[0].id);
   const [inspectorTab, setInspectorTab] = useState<'game' | 'problem'>('game');
+  const [qualityTab, setQualityTab] = useState<'pitest' | 'jacoco'>('pitest');
   const [selectedLayerId, setSelectedLayerId] = useState<ArchitectureLayer['id']>('domain');
   const [selectedInfraId, setSelectedInfraId] = useState<InfraNode['id']>('cloudfront');
   const [healthProbe, setHealthProbe] = useState<HealthProbeResult | null>(null);
@@ -186,7 +188,7 @@ export function ProjectShowcase({
         <div className="felt-grain" aria-hidden="true" />
         <div className="project-hero__content">
           <div className="project-hero__meta">
-            <span className="project-eyebrow">CASO DE ESTUDIO FULL-STACK · PRODUCCIÓN AWS</span>
+            <span className="project-eyebrow">MAKING OF · INGENIERÍA Y DESPLIEGUE</span>
             <span className="project-live-chip">
               <span
                 className={`project-live-chip__dot project-live-chip__dot--${apiStatus}`}
@@ -203,7 +205,7 @@ export function ProjectShowcase({
           </div>
 
           <h1 className="project-hero__title">
-            Royal 21 — De una API de Blackjack a un sistema Full-Stack en producción
+            Royal 21 — Arquitectura, testing y despliegue en producción
           </h1>
 
           <p className="project-hero__lead">
@@ -273,19 +275,6 @@ export function ProjectShowcase({
               </article>
             ))}
           </div>
-
-          <div className="stack-line" aria-label="Stack tecnológico">
-            {STACK_PILLS.map((item, idx) => (
-              <span key={item} className="stack-line__item">
-                {item}
-                {idx < STACK_PILLS.length - 1 && (
-                  <span className="stack-line__sep" aria-hidden="true">
-                    ·
-                  </span>
-                )}
-              </span>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -308,11 +297,11 @@ export function ProjectShowcase({
           </div>
         </header>
 
-        <div className="card-grid card-grid--4">
+        <div className="hairline-grid">
           {GAME_RULES.map((rule) => (
-            <article key={rule.title} className="surface-card">
+            <article key={rule.title} className="hairline-cell">
               <span className="tag-badge">{rule.tag}</span>
-              <h3 className="surface-card__title">{rule.title}</h3>
+              <h3 className="hairline-cell__title">{rule.title}</h3>
               <p className="surface-card__text">{rule.description}</p>
             </article>
           ))}
@@ -493,7 +482,7 @@ export function ProjectShowcase({
             03
           </span>
           <div className="section-header__body">
-            <span className="section-header__num">ARQUITECTURA BACKEND</span>
+            <span className="section-header__num">DISEÑO BACKEND</span>
             <h2 className="section-header__title">
               Arquitectura Hexagonal, Vertical Slicing y Persistencia Políglota
             </h2>
@@ -519,7 +508,7 @@ export function ProjectShowcase({
                   >
                     <div className="layer-node__head">
                       <span className="layer-node__index">0{index + 1}</span>
-                      <span className="layer-node__badge">{layer.badge}</span>
+                      <span className="layer-node__title">{layer.shortTitle}</span>
                       <span className="layer-node__cue layer-node__cue--desktop" aria-hidden="true">
                         {isSelected ? '→' : '›'}
                       </span>
@@ -527,7 +516,6 @@ export function ProjectShowcase({
                         {isSelected ? '↓' : '›'}
                       </span>
                     </div>
-                    <div className="layer-node__title">{layer.title}</div>
                     <div className="layer-node__tagline">{layer.tagline}</div>
                   </button>
                   {isSelected && renderLayerDetail(layer, 'detail-panel--mobile')}
@@ -601,7 +589,7 @@ export function ProjectShowcase({
             04
           </span>
           <div className="section-header__body">
-            <span className="section-header__num">TEST STRATEGY</span>
+            <span className="section-header__num">VERIFICACIÓN Y CALIDAD</span>
             <h2 className="section-header__title">
               Test Strategy — 5 Niveles de Verificación
             </h2>
@@ -636,91 +624,217 @@ export function ProjectShowcase({
           <div className="surface-card__head">
             <div>
               <span className="mini-eyebrow">
-                REPORTE REAL DE PITEST · NÚCLEO HEXAGONAL (DOMAIN + APPLICATION)
+                {qualityTab === 'pitest'
+                  ? 'REPORTE REAL DE PITEST · NÚCLEO HEXAGONAL (DOMAIN + APPLICATION)'
+                  : 'REPORTE REAL DE JACOCO 0.8.13 · PROYECTO COMPLETO (60 CLASES)'}
               </span>
               <h3 className="surface-card__title">
-                Mutation Coverage: 96 % (180/188) · Test Strength: 98 % (180/183)
+                {qualityTab === 'pitest'
+                  ? 'Mutation Coverage: 96 % (180/188) · Test Strength: 98 % (180/183)'
+                  : 'Instrucciones: 98 % · Ramas: 91 % · Líneas: 97.7 % (672/688)'}
               </h3>
             </div>
-            <span className="verified-badge">Gate CI: ≥ 85 %</span>
+            <div className="report-head-controls">
+              <div className="seg-tabs" role="tablist" aria-label="Reporte de verificación">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={qualityTab === 'pitest'}
+                  className={`seg-tab ${qualityTab === 'pitest' ? 'seg-tab--active' : ''}`}
+                  onClick={() => setQualityTab('pitest')}
+                >
+                  PITest (96 %)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={qualityTab === 'jacoco'}
+                  className={`seg-tab ${qualityTab === 'jacoco' ? 'seg-tab--active' : ''}`}
+                  onClick={() => setQualityTab('jacoco')}
+                >
+                  JaCoCo (98 %)
+                </button>
+              </div>
+              <span className="verified-badge">
+                {qualityTab === 'pitest' ? 'Gate CI: ≥ 85 %' : 'Gate CI: ≥ 90 %'}
+              </span>
+            </div>
           </div>
 
-          <div className="table-scroll">
-            <table className="metrics-table">
-              <thead>
-                <tr>
-                  <th>Paquete</th>
-                  <th className="num-col">Clases</th>
-                  <th className="num-col">Líneas</th>
-                  <th>Mutation Coverage</th>
-                  <th className="num-col">Test Strength</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PITEST_ROWS.map((row) => (
-                  <tr key={row.pkg}>
-                    <td>
-                      <code className="pkg-code">{row.pkg}</code>
-                    </td>
-                    <td className="num-col">{row.classes}</td>
-                    <td className="num-col">
-                      {row.linePct}% <span className="muted-ratio">({row.lineRatio})</span>
-                    </td>
-                    <td>
-                      <div className="metric-bar-cell">
-                        <div className="metric-bar">
-                          <div
-                            className="metric-bar__fill"
-                            style={{ width: `${row.mutationPct}%` }}
-                          />
+          {qualityTab === 'pitest' ? (
+            <>
+              <div className="table-scroll">
+                <table className="metrics-table">
+                  <thead>
+                    <tr>
+                      <th>Paquete</th>
+                      <th className="num-col">Clases</th>
+                      <th className="num-col">Líneas</th>
+                      <th>Mutation Coverage</th>
+                      <th className="num-col">Test Strength</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {PITEST_ROWS.map((row) => (
+                      <tr key={row.pkg}>
+                        <td>
+                          <code className="pkg-code">{row.pkg}</code>
+                        </td>
+                        <td className="num-col">{row.classes}</td>
+                        <td className="num-col">
+                          {row.linePct}% <span className="muted-ratio">({row.lineRatio})</span>
+                        </td>
+                        <td>
+                          <div className="metric-bar-cell">
+                            <div className="metric-bar">
+                              <div
+                                className="metric-bar__fill"
+                                style={{ width: `${row.mutationPct}%` }}
+                              />
+                            </div>
+                            <span className="metric-bar__label">
+                              <strong>{row.mutationPct}%</strong>{' '}
+                              <span className="muted-ratio">({row.mutationRatio})</span>
+                            </span>
+                          </div>
+                        </td>
+                        <td className="num-col">
+                          {row.strengthPct}%{' '}
+                          <span className="muted-ratio">({row.strengthRatio})</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td>
+                        <strong>Total núcleo (domain + application)</strong>
+                      </td>
+                      <td className="num-col">
+                        <strong>19</strong>
+                      </td>
+                      <td className="num-col">
+                        <strong>99%</strong> <span className="muted-ratio">(342/345)</span>
+                      </td>
+                      <td>
+                        <div className="metric-bar-cell">
+                          <div className="metric-bar">
+                            <div
+                              className="metric-bar__fill metric-bar__fill--gold"
+                              style={{ width: '96%' }}
+                            />
+                          </div>
+                          <span className="metric-bar__label">
+                            <strong>96%</strong> <span className="muted-ratio">(180/188)</span>
+                          </span>
                         </div>
-                        <span className="metric-bar__label">
-                          <strong>{row.mutationPct}%</strong>{' '}
-                          <span className="muted-ratio">({row.mutationRatio})</span>
-                        </span>
-                      </div>
-                    </td>
-                    <td className="num-col">
-                      {row.strengthPct}% <span className="muted-ratio">({row.strengthRatio})</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td>
-                    <strong>Total núcleo (domain + application)</strong>
-                  </td>
-                  <td className="num-col">
-                    <strong>19</strong>
-                  </td>
-                  <td className="num-col">
-                    <strong>99%</strong> <span className="muted-ratio">(342/345)</span>
-                  </td>
-                  <td>
-                    <div className="metric-bar-cell">
-                      <div className="metric-bar">
-                        <div className="metric-bar__fill metric-bar__fill--gold" style={{ width: '96%' }} />
-                      </div>
-                      <span className="metric-bar__label">
-                        <strong>96%</strong> <span className="muted-ratio">(180/188)</span>
-                      </span>
-                    </div>
-                  </td>
-                  <td className="num-col">
-                    <strong>98%</strong> <span className="muted-ratio">(180/183)</span>
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+                      </td>
+                      <td className="num-col">
+                        <strong>98%</strong> <span className="muted-ratio">(180/183)</span>
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
 
-          <div className="surface-card__foot-note">
-            <strong>100 % Mutation Coverage</strong> en el agregado raíz <code>Game</code> (52/52),{' '}
-            <code>PlayerRanking</code> (29/29), <code>Deck</code> (10/10),{' '}
-            <code>Player/PlayerNickName</code> (14/14) y el 100 % de los casos de uso de{' '}
-            <code>game</code> y <code>ranking</code>.
-          </div>
+              <div className="surface-card__foot-note">
+                <strong>100 % Mutation Coverage</strong> en el agregado raíz <code>Game</code>{' '}
+                (52/52), <code>PlayerRanking</code> (29/29), <code>Deck</code> (10/10),{' '}
+                <code>Player/PlayerNickName</code> (14/14) y el 100 % de los casos de uso de{' '}
+                <code>game</code> y <code>ranking</code>.
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="jacoco-summary-strip">
+                {JACOCO_SUMMARY.map((item) => (
+                  <div key={item.label} className="jacoco-stat">
+                    <span className="jacoco-stat__value">{item.value}</span>
+                    <span className="jacoco-stat__label">{item.label}</span>
+                    <span className="jacoco-stat__detail">{item.detail}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="table-scroll">
+                <table className="metrics-table">
+                  <thead>
+                    <tr>
+                      <th>Paquetes principales</th>
+                      <th className="num-col">Clases</th>
+                      <th>Instrucciones</th>
+                      <th className="num-col">Ramas</th>
+                      <th className="num-col">Líneas</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {JACOCO_HIGHLIGHT_ROWS.map((row) => (
+                      <tr key={row.pkg}>
+                        <td>
+                          <code className="pkg-code">{row.pkg}</code>
+                        </td>
+                        <td className="num-col">{row.classes}</td>
+                        <td>
+                          <div className="metric-bar-cell">
+                            <div className="metric-bar">
+                              <div
+                                className="metric-bar__fill"
+                                style={{ width: `${row.instPct}%` }}
+                              />
+                            </div>
+                            <span className="metric-bar__label">
+                              <strong>{row.instPct}%</strong>
+                            </span>
+                          </div>
+                        </td>
+                        <td className="num-col">{row.branchText}</td>
+                        <td className="num-col">
+                          <span className="muted-ratio">{row.linesText}</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td>
+                        <strong>Total proyecto (todos los paquetes)</strong>
+                      </td>
+                      <td className="num-col">
+                        <strong>60</strong>
+                      </td>
+                      <td>
+                        <div className="metric-bar-cell">
+                          <div className="metric-bar">
+                            <div
+                              className="metric-bar__fill metric-bar__fill--gold"
+                              style={{ width: '98%' }}
+                            />
+                          </div>
+                          <span className="metric-bar__label">
+                            <strong>98%</strong> <span className="muted-ratio">(2.678/2.731)</span>
+                          </span>
+                        </div>
+                      </td>
+                      <td className="num-col">
+                        <strong>91%</strong>
+                      </td>
+                      <td className="num-col">
+                        <strong>97.7%</strong> <span className="muted-ratio">(672/688)</span>
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <div className="surface-card__foot-note">
+                El resto de paquetes (<code>mapper</code>, <code>config</code>, <code>event</code>,{' '}
+                <code>dto</code>, <code>exception</code> y casos de uso de <code>ranking</code>)
+                alcanzan el <strong>100 %</strong> de cobertura de instrucciones y líneas. Reporte
+                generado por <code>JaCoCo 0.8.13</code> y subido como artefacto en cada ejecución de
+                CI.
+              </div>
+            </>
+          )}
         </article>
 
         <div className="observability-strip">
@@ -750,7 +864,7 @@ export function ProjectShowcase({
             05
           </span>
           <div className="section-header__body">
-            <span className="section-header__num">FRONTEND WEB</span>
+            <span className="section-header__num">INTERFAZ WEB</span>
             <h2 className="section-header__title">
               React 19, TypeScript Estricto y Servicio Same-Origin tras Caddy
             </h2>
@@ -762,10 +876,10 @@ export function ProjectShowcase({
           </div>
         </header>
 
-        <div className="card-grid card-grid--4">
-          <article className="surface-card">
+        <div className="hairline-grid">
+          <article className="hairline-cell">
             <span className="tag-badge">TIPADO 1:1</span>
-            <h3 className="surface-card__title">React 19 + TS 5 strict</h3>
+            <h3 className="hairline-cell__title">React 19 + TS 5 strict</h3>
             <p className="surface-card__text">
               Sin Redux ni librerías pesadas de routing: interfaces TypeScript alineadas campo a
               campo con <code>GameResponseDto</code>, <code>PlayerRankingResponseDto</code> y{' '}
@@ -773,9 +887,9 @@ export function ProjectShowcase({
             </p>
           </article>
 
-          <article className="surface-card">
+          <article className="hairline-cell">
             <span className="tag-badge">UX DE MESA</span>
-            <h3 className="surface-card__title">Cartas SVG y recuperación</h3>
+            <h3 className="hairline-cell__title">Cartas SVG y recuperación</h3>
             <p className="surface-card__text">
               Baraja vectorial SVG, atajos de teclado (<code>H</code>, <code>S</code>,{' '}
               <code>Enter</code>), soporte <code>prefers-reduced-motion</code> y reanudación
@@ -783,9 +897,9 @@ export function ProjectShowcase({
             </p>
           </article>
 
-          <article className="surface-card">
+          <article className="hairline-cell">
             <span className="tag-badge">CADDY 2 SPA</span>
-            <h3 className="surface-card__title">Mismo origen y caché</h3>
+            <h3 className="hairline-cell__title">Mismo origen y caché</h3>
             <p className="surface-card__text">
               Compresión <code>zstd</code>/<code>gzip</code>, caché inmutable de 1 año en{' '}
               <code>/assets/*</code>, <code>no-cache</code> en <code>/index.html</code> y{' '}
@@ -793,9 +907,9 @@ export function ProjectShowcase({
             </p>
           </article>
 
-          <article className="surface-card">
+          <article className="hairline-cell">
             <span className="tag-badge">CORS ESTRICTO</span>
-            <h3 className="surface-card__title">Producción cerrada + Proxy Vite</h3>
+            <h3 className="hairline-cell__title">Producción cerrada + Proxy Vite</h3>
             <p className="surface-card__text">
               Producción restringe <code>CORS_ALLOWED_ORIGINS</code> exclusivamente al dominio HTTPS
               de CloudFront (sin <code>*</code> ni <code>localhost</code>); en local,{' '}
@@ -815,13 +929,13 @@ export function ProjectShowcase({
             06
           </span>
           <div className="section-header__body">
-            <span className="section-header__num">CLOUD, DEVOPS Y PRODUCCIÓN REAL</span>
+            <span className="section-header__num">INFRAESTRUCTURA Y CI/CD</span>
             <h2 className="section-header__title">
-              Infraestructura AWS ARM64, Pipeline CI/CD e Incidencias Resueltas
+              AWS ARM64, Pipeline en 4 Jobs e Incidencias en Producción
             </h2>
             <p className="section-header__desc">
-              Un despliegue real, portable y medido: pulsa cada nodo de la arquitectura para ver cómo
-              viaja una petición desde el navegador hasta MongoDB y MySQL.
+              Despliegue real en una única instancia EC2. Pulsa cada nodo para ver cómo viaja una
+              petición desde el navegador hasta MongoDB y MySQL.
             </p>
           </div>
         </header>
@@ -880,7 +994,7 @@ export function ProjectShowcase({
             </div>
             <div className="pipeline-head-meta">
               <span className="verified-badge">
-                Validado en PR → Merge real (feat/pitest-mutation-testing)
+                Validado en main · 2m 16s · 3 artefactos
               </span>
               <a
                 href={GITHUB_ACTIONS_URL}
@@ -898,10 +1012,13 @@ export function ProjectShowcase({
               <div key={job.id} className="pipeline-card">
                 <div className="pipeline-card__top">
                   <span className="pipeline-card__step">{job.step}</span>
-                  <span className="pipeline-card__trigger">{job.trigger}</span>
+                  <span className="pipeline-card__duration">{job.duration}</span>
                 </div>
                 <div className="pipeline-card__name">{job.name}</div>
-                <div className="pipeline-card__runner">{job.runner}</div>
+                <div className="pipeline-card__meta">
+                  <span className="pipeline-card__runner">{job.runner}</span>
+                  <span className="pipeline-card__trigger">{job.trigger}</span>
+                </div>
                 <ul className="pipeline-card__list">
                   {job.details.map((line) => (
                     <li key={line}>{line}</li>
@@ -995,11 +1112,10 @@ export function ProjectShowcase({
             07
           </span>
           <div className="section-header__body">
-            <span className="section-header__num">EVOLUCIÓN FUTURA</span>
-            <h2 className="section-header__title">Roadmap Técnico</h2>
+            <span className="section-header__num">PRÓXIMOS PASOS</span>
+            <h2 className="section-header__title">Evolución prevista</h2>
             <p className="section-header__desc">
-              La base hexagonal y el pipeline CI/CD dejan el terreno listo para crecer sin reescribir
-              el núcleo actual.
+              Líneas de trabajo abiertas sobre la arquitectura actual.
             </p>
           </div>
         </header>
@@ -1022,8 +1138,7 @@ export function ProjectShowcase({
         <div className="closing-cta">
           <div className="felt-grain" aria-hidden="true" />
           <div className="closing-cta__content">
-            <span className="project-eyebrow">DEMO INTERACTIVA EN VIVO</span>
-            <h2 className="closing-cta__title">¿Probamos una mano contra el servidor en AWS?</h2>
+            <h2 className="closing-cta__title">Pruébalo contra el servidor en AWS</h2>
             <p className="closing-cta__desc">
               Cada jugada persiste en MongoDB 7.0, dispara eventos de dominio hacia MySQL 8.4 +
               Caffeine y puedes volver aquí en cualquier momento para inspeccionar su JSON real.

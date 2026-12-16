@@ -45,7 +45,10 @@ ArchUnit analiza el bytecode de `com.blackjack.blackjackgame` (excluyendo tests)
 * **JaCoCo (`pom.xml`):**
   * Plugin `jacoco-maven-plugin` (`0.8.13`) enlazado a la fase `verify`.
   * Regla obligatoria: **cobertura mínima de líneas `>= 90 %` (`0.90`)** a nivel de `BUNDLE`. Si un cambio reduce la cobertura por debajo del 90 %, el build de Maven y el pipeline de GitHub Actions fallan automáticamente antes de empaquetar o desplegar.
+  * **Resultados reales medidos (`60/60` clases):** **`98 %`** de instrucciones (`2.678/2.731`), **`91 %`** de ramas (`100/109`), **`97.7 %`** de líneas (`672/688`) y **`96.8 %`** de métodos (`215/222`).
   * El reporte HTML/XML se guarda en `target/site/jacoco` y se sube como artefacto (`jacoco-report`) en cada ejecución de CI.
+
+![Reporte de cobertura JaCoCo 0.8.13](./images/jacoco.png)
 
 ---
 
@@ -70,6 +73,8 @@ Mientras **JaCoCo (`>= 90 %`)** verifica qué líneas se ejecutan, **PITest** (`
 | **Total núcleo (`domain` + `application`)** | **19** | **`99 %` (`342/345`)** | **`96 %` (`180/188`)** | **`98 %` (`180/183`)** |
 
 *Destacan con **100 % de Mutation Coverage**: el agregado raíz `Game` (`52/52`), `PlayerRanking` (`29/29`), `Deck` (`10/10`), `Player`/`PlayerNickName` (`14/14`) y el 100 % de los casos de uso de `game` y `ranking`.*
+
+![Reporte de Mutation Testing con PITest 1.30.2](./images/pitest.png)
 
 ---
 

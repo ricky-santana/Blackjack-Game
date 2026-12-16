@@ -27,6 +27,7 @@ export interface EndpointSpec {
 
 export interface ArchitectureLayer {
   id: 'domain' | 'application' | 'infrastructure' | 'composition';
+  shortTitle: string;
   badge: string;
   title: string;
   tagline: string;
@@ -53,6 +54,20 @@ export interface PitestRow {
   strengthRatio: string;
 }
 
+export interface JacocoMetricItem {
+  label: string;
+  value: string;
+  detail: string;
+}
+
+export interface JacocoRow {
+  pkg: string;
+  classes: number;
+  instPct: number;
+  branchText: string;
+  linesText: string;
+}
+
 export interface InfraNode {
   id: 'client' | 'cloudfront' | 'caddy' | 'app' | 'databases';
   step: string;
@@ -69,6 +84,7 @@ export interface CiJobSpec {
   name: string;
   runner: string;
   trigger: string;
+  duration: string;
   details: string[];
 }
 
@@ -144,24 +160,6 @@ export const HERO_KPIS: KpiStat[] = [
     label: '4 Jobs en GitHub Actions',
     detail: 'Build ARM64 nativo, Quality Gates y doble smoke test',
   },
-];
-
-export const STACK_PILLS: string[] = [
-  'Java 21',
-  'Spring Boot 4.1.2',
-  'MongoDB 7.0',
-  'MySQL 8.4',
-  'Flyway',
-  'Caffeine',
-  'ArchUnit',
-  'Testcontainers',
-  'JaCoCo',
-  'PITest',
-  'React 19 + TypeScript',
-  'Caddy 2',
-  'AWS EC2 ARM64',
-  'CloudFront',
-  'GitHub Actions',
 ];
 
 export const GAME_RULES: RuleCard[] = [
@@ -256,9 +254,10 @@ export const SAMPLE_PROBLEM_DETAIL: ProblemDetail = {
 export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
   {
     id: 'domain',
+    shortTitle: 'Domain',
     badge: 'Núcleo · Java 100 % puro',
     title: 'Domain Layer (Agregados, Reglas y Eventos)',
-    tagline: 'Cero anotaciones de Spring, JPA, MongoDB, Jackson o SLF4J.',
+    tagline: 'Sin Spring, JPA, MongoDB, Jackson ni SLF4J.',
     summary:
       'Encapsula todas las invariantes del Blackjack y del ranking. El agregado raíz Game se rehidrata mediante el patrón Snapshot/Memento (GameSnapshot) sin exponer setters públicos ni abrir su estado interno.',
     rules: [
@@ -281,9 +280,10 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
   },
   {
     id: 'application',
+    shortTitle: 'Application',
     badge: 'Orquestación · Puertos y Casos de Uso',
     title: 'Application Layer (Use Cases & Ports)',
-    tagline: 'Define contratos de entrada y salida sin conocer la tecnología concreta.',
+    tagline: 'Casos de uso y contratos desacoplados.',
     summary:
       'Orquesta los casos de uso en Java puro entre repositorios, proveedor de baraja y publicador de eventos. La publicación de GameFinishedEvent ocurre estrictamente Post-Save tras persistir la partida en MongoDB.',
     rules: [
@@ -304,9 +304,10 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
   },
   {
     id: 'infrastructure',
+    shortTitle: 'Infrastructure',
     badge: 'Adaptadores · Spring Boot, MongoDB y MySQL',
     title: 'Infrastructure Layer (REST, Persistencia y Observabilidad)',
-    tagline: 'Traduce HTTP, bases de datos, caché, logs y métricas hacia/desde los puertos.',
+    tagline: 'HTTP, MongoDB, MySQL, caché y métricas.',
     summary:
       'Alberga los controladores REST, el manejo global RFC 9457 (ProblemDetail), los adaptadores de MongoDB 7.0 (@Document + @Version) y MySQL 8.4 (JPA + Flyway + Caffeine), además de SLF4J y Micrometer.',
     rules: [
@@ -327,9 +328,10 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
   },
   {
     id: 'composition',
+    shortTitle: 'Composition Root',
     badge: 'Ensamblado · Wiring explícito',
     title: 'Composition Root (Configuración desacoplada)',
-    tagline: 'Spring ensambla los beans desde fuera; el dominio ni sabe que Spring existe.',
+    tagline: 'Ensamblado manual de beans desde fuera.',
     summary:
       'En lugar de ensuciar los casos de uso con @Service o @Component, las clases de configuración instancian explícitamente los servicios de aplicación inyectándoles sus adaptadores de salida.',
     rules: [
@@ -441,6 +443,65 @@ export const PITEST_ROWS: PitestRow[] = [
   },
 ];
 
+export const JACOCO_SUMMARY: JacocoMetricItem[] = [
+  { label: 'Instrucciones', value: '98%', detail: '2.678 / 2.731' },
+  { label: 'Ramas', value: '91%', detail: '100 / 109' },
+  { label: 'Líneas', value: '97.7%', detail: '672 / 688' },
+  { label: 'Clases', value: '60/60', detail: '100 % cubiertas' },
+];
+
+export const JACOCO_HIGHLIGHT_ROWS: JacocoRow[] = [
+  {
+    pkg: 'game.domain.model',
+    classes: 8,
+    instPct: 98,
+    branchText: '94 %',
+    linesText: '198/199',
+  },
+  {
+    pkg: 'game.infrastructure.adapter.out.persistence',
+    classes: 4,
+    instPct: 100,
+    branchText: '100 %',
+    linesText: '66/66',
+  },
+  {
+    pkg: 'ranking.infrastructure.adapter.out.persistence',
+    classes: 3,
+    instPct: 100,
+    branchText: 'n/a',
+    linesText: '62/62',
+  },
+  {
+    pkg: 'game.application.usecase',
+    classes: 4,
+    instPct: 100,
+    branchText: 'n/a',
+    linesText: '47/47',
+  },
+  {
+    pkg: 'ranking.domain.model',
+    classes: 2,
+    instPct: 100,
+    branchText: '77 %',
+    linesText: '38/38',
+  },
+  {
+    pkg: 'game.infrastructure.adapter.in.web',
+    classes: 1,
+    instPct: 100,
+    branchText: 'n/a',
+    linesText: '35/35',
+  },
+  {
+    pkg: 'shared.infrastructure.web.exception',
+    classes: 1,
+    instPct: 75,
+    branchText: '50 %',
+    linesText: '23/32',
+  },
+];
+
 export const INFRA_NODES: InfraNode[] = [
   {
     id: 'client',
@@ -521,6 +582,7 @@ export const CI_JOBS: CiJobSpec[] = [
     name: 'verify',
     runner: 'ubuntu-latest · JDK 21',
     trigger: 'PR y Push',
+    duration: '1m 17s',
     details: [
       './mvnw -B verify (24 clases de test, ArchUnit y Testcontainers)',
       'Quality Gates: JaCoCo >= 90 % y PITest Mutation >= 85 %',
@@ -533,6 +595,7 @@ export const CI_JOBS: CiJobSpec[] = [
     name: 'frontend-build',
     runner: 'ubuntu-latest · Node 24',
     trigger: 'En paralelo',
+    duration: '14s',
     details: [
       'npm ci && npm run build (tsc -b && vite build)',
       'Valida tipado estricto TypeScript 5 frente a los DTOs',
@@ -545,8 +608,9 @@ export const CI_JOBS: CiJobSpec[] = [
     name: 'docker-build',
     runner: 'ubuntu-24.04-arm (nativo)',
     trigger: 'Tras verify',
+    duration: '23s',
     details: [
-      'Compila imagen linux/arm64 real sin emulación QEMU',
+      'Compila imagen linux/arm64 real sin emulación QEMU (6s de build con 47 % caché)',
       'En PR valida el build (push: false); en main publica en GHCR',
       'Etiqueta :latest y :<commit-sha> con caché de capas GHA',
     ],
@@ -557,6 +621,7 @@ export const CI_JOBS: CiJobSpec[] = [
     name: 'deploy',
     runner: 'SSH + SCP a AWS EC2',
     trigger: 'Solo push a main / manual',
+    duration: '26s',
     details: [
       'Sincroniza compose, Caddyfile y frontend-dist.tar.gz preservando inode',
       'Login efímero en GHCR con trap docker logout EXIT',

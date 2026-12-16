@@ -91,6 +91,12 @@ flowchart LR
     FRONT -->|"solo push / manual"| DEPLOY
 ```
 
+### Ejecución real verificada en producción (`2m 16s` · `3` artefactos)
+
+![Ejecución real del pipeline CI/CD en GitHub Actions](./images/ci-cd.png)
+
+* **Tiempos medidos por job en `push` a `main`:** `frontend-build` (`14s`) en paralelo con `verify` (`1m 17s`, incluyendo ArchUnit, Testcontainers, JaCoCo y PITest) → `docker-build` nativo ARM64 (`23s`, build Docker `6s` con `47 %` caché de capas) → `deploy` en AWS EC2 con doble *smoke test* (`26s`).
+
 ### Detalles clave de seguridad y fiabilidad del CD
 * **Flujo validado de extremo a extremo (PR → Merge a `main`):** verificado mediante rama dedicada (`feat/pitest-mutation-testing`): en *Pull Request* se ejecutan `verify` (con JaCoCo + PITest y subida de `jacoco-report` y `pitest-report`), `frontend-build` y `docker-build` (`push: false`), omitiendo `deploy`; al hacer *Merge* a `main`, se lanzan los 4 jobs completos y se actualiza producción automáticamente.
 * **Runner nativo ARM64 (`ubuntu-24.04-arm`):** construye la imagen `linux/arm64` sin emulación QEMU y la publica en **GitHub Container Registry (`ghcr.io`)** con caché de capas (`type=gha`).
