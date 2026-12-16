@@ -68,6 +68,15 @@ export interface ProblemDetail {
 
 export interface HealthResponseDto {
   status: string;
+  groups?: string[];
+}
+
+export interface HealthProbeResult {
+  ok: boolean;
+  httpStatus: number;
+  latencyMs: number;
+  payload: HealthResponseDto | null;
+  error?: string;
 }
 
 export class ApiError extends Error {

@@ -4,12 +4,14 @@
 
 El frontend (`frontend/`) es una SPA ligera y responsiva diseñada con estética de mesa de casino oscura/esmeralda, conectada en el **mismo origen** a la API Spring Boot sin añadir complejidad de infraestructura ni fricción de CORS.
 
+> **Enfoque de desarrollo:** aunque el foco principal del proyecto es el backend en Java/Spring, esta interfaz se construyó con apoyo de IA como acelerador bajo dirección y validación técnica propia, definiendo el contrato tipado 1:1 frente a los DTOs del servidor, el manejo de errores RFC 9457, la seguridad CORS y el servicio *same-origin* tras Caddy.
+
 ---
 
 ## 1. Stack y Estructura de Carpetas
 
-* **Stack:** **React 19** + **TypeScript 5 (modo `strict`)** + **Vite 6** + CSS moderno sin dependencias pesadas de UI.
-* **Bundle de producción:** ~`76 kB` JS + ~`5 kB` CSS comprimidos en gzip (~`82 kB` totales).
+* **Stack:** **React 19** + **TypeScript 5 (modo `strict`)** + **Vite 6** + CSS moderno sin dependencias pesadas de UI ni librerías externas de routing.
+* **Bundle de producción:** ~`89 kB` JS + ~`8 kB` CSS comprimidos en gzip (~`97 kB` totales, incluyendo la mesa completa y el *Making of* interactivo).
 
 ```text
 frontend/
@@ -20,18 +22,21 @@ frontend/
 │   └── favicon.svg                   # Icono vectorial de pica dorada
 └── src/
     ├── main.tsx                      # Punto de entrada React 19 StrictMode
-    ├── App.tsx                       # Estado global de mesa, recuperación de sesión, atajos de teclado y topbar
+    ├── App.tsx                       # Navegación SPA (Jugar | Making of), estado de mesa, sesión y atajos de teclado
     ├── types/
-    │   └── api.ts                    # Tipos TypeScript 1:1 con los DTOs Java y ProblemDetail (RFC 9457)
+    │   └── api.ts                    # Tipos TypeScript 1:1 con DTOs Java, ProblemDetail (RFC 9457) y HealthProbeResult
     ├── api/
-    │   └── blackjackApi.ts           # Cliente fetch tipado con rutas relativas y manejo de errores RFC 9457
+    │   └── blackjackApi.ts           # Cliente fetch tipado con rutas relativas, errores RFC 9457 y probe /actuator/health
+    ├── data/
+    │   └── projectData.ts            # Datos tipados verificados del Making of (arquitectura, PITest, AWS, RAM e incidencias)
     ├── components/
     │   ├── PlayingCard.tsx           # Cartas vectoriales SVG (palos nítidos + reverso de lujo para cartas ocultas)
     │   ├── TableView.tsx             # Mesa de fieltro esmeralda, zona crupier/jugador, reglas S17 y botones
     │   ├── ResultBanner.tsx          # Banner de resolución (Blackjack Natural, Victoria, Derrota, Push)
-    │   └── RankingPanel.tsx          # Clasificación en vivo (rail fijo en escritorio, cajón deslizable en móvil)
+    │   ├── RankingPanel.tsx          # Clasificación en vivo (rail fijo en escritorio, cajón deslizable en móvil)
+    │   └── ProjectShowcase.tsx       # Vista interactiva Making of (/making-of) con 7 capítulos, inspector JSON y diagramas
     └── styles/
-        └── index.css                 # Sistema de diseño casino, animaciones de reparto y breakpoints responsivos
+        └── index.css                 # Sistema de diseño casino, estilos del Making of, animaciones y breakpoints
 ```
 
 ---
@@ -45,6 +50,7 @@ frontend/
 5. **Clasificación en vivo:** se refresca automáticamente al cerrar cada mano, destaca al jugador activo (`Tú`), muestra barra de `% winRate` y resumen `V · E · D`.
 6. **Gestión limpia de errores RFC 9457 (`ProblemDetail`):** `blackjackApi.ts` interpreta `application/problem+json` (incluyendo el mapa `errors` de validaciones `@Valid`) y muestra avisos claros en un banner descartable.
 7. **Indicador de salud en vivo:** consulta `GET /actuator/health` al iniciar para reflejar el estado real de la API en la barra superior, junto a un acceso directo a `/swagger-ui.html`.
+8. **Navegación SPA (`Jugar` | `Making of`) y vista interactiva `/making-of`:** alterna entre la mesa de Blackjack (`/`) y la presentación técnica (`/making-of`, aceptando también `/proyecto` por compatibilidad) mediante History API (`pushState`/`popstate`) sin añadir librerías de routing, desactivando los atajos de teclado de juego fuera de la mesa. El *Making of* incluye barra fija de 7 capítulos con auto-centrado horizontal en móvil, inspector JSON en vivo de la partida actual, comprobación real de `/actuator/health` con latencia, acceso directo a GitHub Actions y diagramas interactivos de la arquitectura hexagonal y de la topología AWS adaptados a acordeón inline en pantallas pequeñas.
 
 ---
 
@@ -55,7 +61,7 @@ frontend/
 * **Caddy** sirve `/srv/frontend` (montado en solo lectura desde `./frontend/dist`) con:
   * Compresión **`zstd` y `gzip`**.
   * Caché inmutable de 1 año en `/assets/*` (los archivos con hash de Vite) y `Cache-Control: no-cache` en `/index.html` para propagar nuevos despliegues al instante.
-  * *Fallback* SPA (`try_files {path} /index.html`) para cualquier ruta no-API.
+  * *Fallback* SPA (`try_files {path} /index.html`) para cualquier ruta no-API, permitiendo abrir o recargar directamente `/making-of` sin errores `404`.
 * Al convivir frontend y backend bajo `https://d20cenhi1qaasn.cloudfront.net`, las llamadas son *same-origin* y no requieren abrir CORS a dominios externos.
 
 ### En desarrollo local (`vite.config.ts`)

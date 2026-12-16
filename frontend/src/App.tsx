@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { blackjackApi } from './api/blackjackApi';
+import { ProjectShowcase } from './components/ProjectShowcase';
 import { RankingPanel } from './components/RankingPanel';
 import { TableView } from './components/TableView';
 import {
@@ -8,8 +9,15 @@ import {
   type PlayerRankingResponseDto,
 } from './types/api';
 
+type AppRoute = 'table' | 'project';
+
 const STORAGE_NICKNAME_KEY = 'blackjack.playerNickName';
 const STORAGE_GAME_ID_KEY = 'blackjack.activeGameId';
+
+function getRouteFromPathname(pathname: string): AppRoute {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  return normalized === '/proyecto' || normalized === '/making-of' ? 'project' : 'table';
+}
 
 function readStorage(key: string): string {
   try {
@@ -32,6 +40,9 @@ function writeStorage(key: string, value: string | null) {
 }
 
 export function App() {
+  const [route, setRoute] = useState<AppRoute>(() =>
+    getRouteFromPathname(window.location.pathname),
+  );
   const [nickname, setNickname] = useState<string>(() => readStorage(STORAGE_NICKNAME_KEY));
   const [game, setGame] = useState<GameResponseDto | null>(null);
   const [rankings, setRankings] = useState<PlayerRankingResponseDto[]>([]);
@@ -188,9 +199,35 @@ export function App() {
     setErrorMessage(null);
   };
 
+  const navigateTo = useCallback((nextRoute: AppRoute) => {
+    const targetPath = nextRoute === 'project' ? '/making-of' : '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setRoute(nextRoute);
+    setIsRankingOpen(false);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  useEffect(() => {
+    document.title =
+      route === 'project'
+        ? 'Royal 21 · Making of'
+        : 'Royal 21 · Blackjack';
+  }, [route]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(getRouteFromPathname(window.location.pathname));
+      setIsRankingOpen(false);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (isRankingOpen || isSubmitting || !game) return;
+      if (route !== 'table' || isRankingOpen || isSubmitting || !game) return;
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -217,34 +254,64 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [game, isRankingOpen, isSubmitting, handleHit, handleStand, handleStartGame]);
+  }, [route, game, isRankingOpen, isSubmitting, handleHit, handleStand, handleStartGame]);
+
+  const apiStatusLabel =
+    apiStatus === 'up'
+      ? 'En vivo'
+      : apiStatus === 'checking'
+        ? 'Conectando'
+        : 'Sin conexión';
 
   return (
     <div className="app-shell">
-      <header className="topbar">
+      <header className={`topbar ${route === 'project' ? 'topbar--project' : 'topbar--table'}`}>
         <div className="topbar__brand">
-          <div className="brand-crest" aria-hidden="true">
-            ♠
-          </div>
-          <div>
-            <div className="brand-title">ROYAL 21</div>
-            <div className="brand-subtitle">BLACKJACK</div>
-          </div>
+          <button
+            type="button"
+            className="brand-home-btn"
+            onClick={() => navigateTo('table')}
+            aria-label="Ir a la mesa de Blackjack"
+          >
+            <div className="brand-crest" aria-hidden="true">
+              ♠
+            </div>
+            <div>
+              <div className="brand-title">ROYAL 21</div>
+              <div className="brand-subtitle">BLACKJACK</div>
+            </div>
+          </button>
           <span
             className={`status-pill status-pill--${apiStatus}`}
-            title="Estado de la API Spring Boot"
+            title={`Estado de la API Spring Boot: ${apiStatusLabel}`}
+            aria-label={`Estado de la API Spring Boot: ${apiStatusLabel}`}
           >
-            <span className="status-pill__dot" />
-            {apiStatus === 'up'
-              ? 'En vivo'
-              : apiStatus === 'checking'
-                ? 'Conectando'
-                : 'Sin conexión'}
+            <span className="status-pill__dot" aria-hidden="true" />
+            <span className="status-pill__text">{apiStatusLabel}</span>
           </span>
         </div>
 
+        <nav className="topbar__nav" aria-label="Vistas principales">
+          <button
+            type="button"
+            className={`nav-pill ${route === 'table' ? 'nav-pill--active' : ''}`}
+            onClick={() => navigateTo('table')}
+            aria-current={route === 'table' ? 'page' : undefined}
+          >
+            Jugar
+          </button>
+          <button
+            type="button"
+            className={`nav-pill ${route === 'project' ? 'nav-pill--active' : ''}`}
+            onClick={() => navigateTo('project')}
+            aria-current={route === 'project' ? 'page' : undefined}
+          >
+            Making of
+          </button>
+        </nav>
+
         <div className="topbar__controls">
-          {game && (
+          {route === 'table' && game && (
             <button
               type="button"
               className="player-chip"
@@ -270,20 +337,22 @@ export function App() {
             API Docs
           </a>
 
-          <button
-            type="button"
-            className="btn btn--outline ranking-trigger"
-            onClick={() => setIsRankingOpen(true)}
-          >
-            <span>Ranking</span>
-            {rankings.length > 0 && (
-              <span className="ranking-trigger__count">{rankings.length}</span>
-            )}
-          </button>
+          {route === 'table' && (
+            <button
+              type="button"
+              className="btn btn--outline ranking-trigger"
+              onClick={() => setIsRankingOpen(true)}
+            >
+              <span>Ranking</span>
+              {rankings.length > 0 && (
+                <span className="ranking-trigger__count">{rankings.length}</span>
+              )}
+            </button>
+          )}
         </div>
       </header>
 
-      {errorMessage && (
+      {route === 'table' && errorMessage && (
         <div className="error-toast" role="alert">
           <span className="error-toast__text">{errorMessage}</span>
           <button
@@ -297,28 +366,37 @@ export function App() {
         </div>
       )}
 
-      <main className="workspace">
-        <TableView
-          game={game}
-          nickname={nickname}
-          onNicknameChange={handleNicknameChange}
-          onStartGame={() => void handleStartGame()}
-          onHit={() => void handleHit()}
-          onStand={() => void handleStand()}
-          onChangePlayer={handleChangePlayer}
-          isSubmitting={isSubmitting}
-          isRestoring={isRestoring}
+      {route === 'project' ? (
+        <ProjectShowcase
+          lastGame={game}
+          apiStatus={apiStatus}
+          rankingsCount={rankings.length}
+          onNavigateToTable={() => navigateTo('table')}
         />
+      ) : (
+        <main className="workspace">
+          <TableView
+            game={game}
+            nickname={nickname}
+            onNicknameChange={handleNicknameChange}
+            onStartGame={() => void handleStartGame()}
+            onHit={() => void handleHit()}
+            onStand={() => void handleStand()}
+            onChangePlayer={handleChangePlayer}
+            isSubmitting={isSubmitting}
+            isRestoring={isRestoring}
+          />
 
-        <RankingPanel
-          rankings={rankings}
-          isLoading={isLoadingRanking}
-          currentPlayer={game?.playerNickName || nickname}
-          onRefresh={() => void loadRanking()}
-          isOpenMobile={isRankingOpen}
-          onCloseMobile={() => setIsRankingOpen(false)}
-        />
-      </main>
+          <RankingPanel
+            rankings={rankings}
+            isLoading={isLoadingRanking}
+            currentPlayer={game?.playerNickName || nickname}
+            onRefresh={() => void loadRanking()}
+            isOpenMobile={isRankingOpen}
+            onCloseMobile={() => setIsRankingOpen(false)}
+          />
+        </main>
+      )}
     </div>
   );
 }

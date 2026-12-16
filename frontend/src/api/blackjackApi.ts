@@ -1,6 +1,7 @@
 import {
   ApiError,
   type GameResponseDto,
+  type HealthProbeResult,
   type HealthResponseDto,
   type PlayerRankingResponseDto,
   type ProblemDetail,
@@ -105,6 +106,41 @@ export const blackjackApi = {
       return data.status === 'UP';
     } catch {
       return false;
+    }
+  },
+
+  async probeHealth(signal?: AbortSignal): Promise<HealthProbeResult> {
+    const startedAt = performance.now();
+    try {
+      const response = await fetch('/actuator/health', {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal,
+      });
+      const latencyMs = Math.max(1, Math.round(performance.now() - startedAt));
+      let payload: HealthResponseDto | null = null;
+      try {
+        payload = (await response.json()) as HealthResponseDto;
+      } catch {
+        payload = null;
+      }
+      return {
+        ok: response.ok && payload?.status === 'UP',
+        httpStatus: response.status,
+        latencyMs,
+        payload,
+      };
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        throw error;
+      }
+      return {
+        ok: false,
+        httpStatus: 0,
+        latencyMs: Math.max(1, Math.round(performance.now() - startedAt)),
+        payload: null,
+        error: 'No se pudo contactar con /actuator/health.',
+      };
     }
   },
 };
